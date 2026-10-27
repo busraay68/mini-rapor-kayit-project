@@ -14,10 +14,15 @@ public interface RaporKayitMapper {
 
     @Mapping(source = "raporTuruId", target = "raporTuruId.id" )
     @Mapping(source = "vergiKoduId", target = "vergiKoduId.id" )
+    @Mapping(source = "anaRaporTuruId", target = "anaRaporTuruId.id")
     RaporKayitEntity toRaporKayitEntity(RaporKayitRequestDto request);
     RaporKayitResponseDto toKayitResponse(RaporKayitEntity entity);
 
+    @Mapping(source = "vergiKoduId.kod", target = "vergiKodu")
+    @Mapping(source = "vergiKoduId.ad", target = "vergiAdi")
+    @Mapping(source = "anaRaporTuruId.ad", target = "anaRaporTuruAdi")
+    @Mapping(source = "raporTuruId.ad", target = "raporTuruAdi")
     RaporSorguResponseDto toSorguResponse(RaporKayitEntity entity);
 
-    List<RaporKayitResponseDto> toSorguResponseList(List<RaporKayitEntity> entities);
+    List<RaporSorguResponseDto> toSorguResponseList(List<RaporKayitEntity> entities);
 }
