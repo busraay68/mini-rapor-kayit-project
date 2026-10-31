@@ -1,28 +1,36 @@
 package org.example.miniraporkayit.mapper;
 
+import org.example.miniraporkayit.dto.request.GuncelleRaporKayitRequestDto;
 import org.example.miniraporkayit.dto.request.RaporKayitRequestDto;
 import org.example.miniraporkayit.dto.response.RaporKayitResponseDto;
 import org.example.miniraporkayit.dto.response.RaporSorguResponseDto;
 import org.example.miniraporkayit.entity.RaporKayitEntity;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 
 import java.util.List;
 
 @Mapper(componentModel = "spring")
 public interface RaporKayitMapper {
 
-    @Mapping(source = "raporTuruId", target = "raporTuruId.id" )
-    @Mapping(source = "vergiKoduId", target = "vergiKoduId.id" )
+    @Mapping(source = "raporTuruId", target = "raporTuruId.id")
+    @Mapping(source = "vergiKoduId", target = "vergiKoduId.id")
     @Mapping(source = "anaRaporTuruId", target = "anaRaporTuruId.id")
     RaporKayitEntity toRaporKayitEntity(RaporKayitRequestDto request);
+
     RaporKayitResponseDto toKayitResponse(RaporKayitEntity entity);
 
     @Mapping(source = "vergiKoduId.kod", target = "vergiKodu")
     @Mapping(source = "vergiKoduId.ad", target = "vergiAdi")
     @Mapping(source = "anaRaporTuruId.ad", target = "anaRaporTuruAdi")
     @Mapping(source = "raporTuruId.ad", target = "raporTuruAdi")
-    RaporSorguResponseDto toSorguResponse(RaporKayitEntity entity);
+    RaporSorguResponseDto toSorguResponseDto(RaporKayitEntity entity);
 
     List<RaporSorguResponseDto> toSorguResponseList(List<RaporKayitEntity> entities);
+
+    @Mapping(source = "raporTuruId", target = "raporTuruId.id")
+    @Mapping(source = "vergiKoduId", target = "vergiKoduId.id")
+    @Mapping(source = "anaRaporTuruId", target = "anaRaporTuruId.id")
+    void updateEntityFromDto(GuncelleRaporKayitRequestDto dto, @MappingTarget RaporKayitEntity entity);
 }

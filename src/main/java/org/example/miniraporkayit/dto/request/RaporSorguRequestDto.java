@@ -2,6 +2,7 @@ package org.example.miniraporkayit.dto.request;
 
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -18,10 +19,12 @@ import java.util.UUID;
 @AllArgsConstructor
 
 public class RaporSorguRequestDto {
-
-    @Parameter(description = "Rapor Kayıt Numarası")
     private String raporKayitNo;
+
+    @Pattern(regexp = "\\d{10}", message = "Vergi Kimlik No 10 haneli olmalıdır.")
     private String vergiKimlikNo;
+
+    @Pattern(regexp = "\\d{11}", message = "T.C. Kimlik No 11 haneli olmalıdır.")
     private String tcKimlikNo;
 
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
