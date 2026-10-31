@@ -32,4 +32,5 @@ public class RaporKayitResponseDto {
     private String vergiAdi;
     private String anaRaporTuruAdi;
     private String raporTuruAdi;
+    private CevapKayitResponseDto cevapKayit;
 }

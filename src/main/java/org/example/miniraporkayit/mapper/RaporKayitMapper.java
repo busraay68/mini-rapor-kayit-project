@@ -11,7 +11,7 @@ import org.mapstruct.MappingTarget;
 
 import java.util.List;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", uses = CevapKayitMapper.class)
 public interface RaporKayitMapper {
 
     @Mapping(source = "raporTuruId", target = "raporTuruId.id")
