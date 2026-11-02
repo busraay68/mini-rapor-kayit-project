@@ -17,32 +17,32 @@ public class SwaggerConstants {
     public final String EKLE_201 = "Rapor başarıyla oluşturuldu.";
     public final String EKLE_400 = "Geçersiz parametre veya iş kuralı ihlali.";
 
-    public static final String GORUNTULE_SUMMARY = "Rapor Detayını Görüntüle";
-    public static final String GORUNTULE_DESC = "ID'si verilen rapor kaydının tüm detaylarını getirir.";
-    public static final String GORUNTULE_200 = "Kayıt başarıyla getirildi.";
-    public static final String GORUNTULE_404 = "Belirtilen ID ile kayıt bulunamadı.";
+    public final String GORUNTULE_SUMMARY = "Rapor Detayını Görüntüle";
+    public final String GORUNTULE_DESC = "ID'si verilen rapor kaydının tüm detaylarını getirir.";
+    public final String GORUNTULE_200 = "Kayıt başarıyla getirildi.";
+    public final String GORUNTULE_404 = "Belirtilen ID ile kayıt bulunamadı.";
 
 
-    public static final String GUNCELLE_SUMMARY = "Rapor Kaydını Güncelle";
-    public static final String GUNCELLE_DESC = "Sadece KAYITLI durumundaki bir raporu günceller.";
-    public static final String GUNCELLE_200 = "Kayıt başarıyla güncellendi.";
-    public static final String GUNCELLE_400 = "Kayıt güncellenebilir durumda değil veya parametre hatalı.";
+    public final String GUNCELLE_SUMMARY = "Rapor Kaydını Güncelle";
+    public final String GUNCELLE_DESC = "Sadece KAYITLI durumundaki bir raporu günceller.";
+    public final String GUNCELLE_200 = "Kayıt başarıyla güncellendi.";
+    public final String GUNCELLE_400 = "Kayıt güncellenebilir durumda değil veya parametre hatalı.";
 
 
-    public static final String CEVAP_SUMMARY = "Rapor Cevap Kaydı Ekle";
-    public static final String CEVAP_DESC = "Raporun durumunu CEVAPLANDI yapar ve cevap detaylarını ekler. Sadece Teftiş raporlarında geçerlidir.";
-    public static final String CEVAP_200 = "Cevap başarıyla kaydedildi.";
-    public static final String CEVAP_400 = "Rapor cevaplanmaya uygun değil.";
+    public final String CEVAP_SUMMARY = "Rapor Cevap Kaydı Ekle";
+    public final String CEVAP_DESC = "Raporun durumunu CEVAPLANDI yapar ve cevap detaylarını ekler. Sadece Teftiş raporlarında geçerlidir.";
+    public final String CEVAP_200 = "Cevap başarıyla kaydedildi.";
+    public final String CEVAP_400 = "Rapor cevaplanmaya uygun değil.";
 
 
-    public static final String IPTAL_SUMMARY = "Raporu İptal Et";
-    public static final String IPTAL_DESC = "KAYITLI durumundaki bir raporu IPTAL durumuna çeker.";
-    public static final String IPTAL_200 = "Rapor başarıyla iptal edildi.";
-    public static final String IPTAL_400 = "Rapor iptal edilemez (Zaten cevaplanmış, iptal edilmiş veya tahakkuk kesilmiş).";
+    public final String IPTAL_SUMMARY = "Raporu İptal Et";
+    public final String IPTAL_DESC = "KAYITLI durumundaki bir raporu IPTAL durumuna çeker.";
+    public final String IPTAL_200 = "Rapor başarıyla iptal edildi.";
+    public final String IPTAL_400 = "Rapor iptal edilemez (Zaten cevaplanmış, iptal edilmiş veya tahakkuk kesilmiş).";
 
 
-    public static final String TAHAKKUK_SUMMARY = "Tahakkuk Kes";
-    public static final String TAHAKKUK_DESC = "Rapor için bir tahakkuk fiş numarası üretir ve durumunu TAHAKKUK_KESILDI yapar.";
-    public static final String TAHAKKUK_200 = "Tahakkuk başarıyla kesildi.";
-    public static final String TAHAKKUK_400 = "Bu rapor için daha önce tahakkuk kesilmiş.";
+    public final String TAHAKKUK_SUMMARY = "Tahakkuk Kes";
+    public final String TAHAKKUK_DESC = "Rapor için bir tahakkuk fiş numarası üretir ve durumunu TAHAKKUK_KESILDI yapar.";
+    public final String TAHAKKUK_200 = "Tahakkuk başarıyla kesildi.";
+    public final String TAHAKKUK_400 = "Bu rapor için daha önce tahakkuk kesilmiş.";
 }

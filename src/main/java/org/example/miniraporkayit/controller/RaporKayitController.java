@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = "http://localhost:4200")
 @Tag(name = SwaggerConstants.RAPOR_KAYIT_TAG_NAME, description = SwaggerConstants.RAPOR_KAYIT_TAG_DESC)
 @RestController
 @RequestMapping(ApiConstants.API_BASE_URL + ApiConstants.RAPORLAR)
