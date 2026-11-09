@@ -11,10 +11,9 @@ import org.example.miniraporkayit.dto.response.RaporSorguResponseDto;
 import org.example.miniraporkayit.dto.response.TahakkukResponseDto;
 import org.example.miniraporkayit.entity.*;
 import org.example.miniraporkayit.enumeration.DurumEnum;
-import org.example.miniraporkayit.mapper.CevapKayitMapper;
 import org.example.miniraporkayit.mapper.RaporKayitMapper;
-import org.example.miniraporkayit.repository.*;
-import org.example.miniraporkayit.specification.RaporKayitSpecification;
+import org.example.miniraporkayit.repository.RaporKayitRepository;
+import org.example.miniraporkayit.query.RaporKayitQuery;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -25,57 +24,46 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDate;
 import java.util.UUID;
 
-
 @Service
 @RequiredArgsConstructor
 public class RaporKayitService {
 
     private final RaporKayitRepository raporKayitRepository;
-    private final AnaRaporTuruRepository anaRaporTuruRepository;
-    private final RaporTuruRepository raporTuruRepository;
-    private final VergiKoduRepository vergiKoduRepository;
-    private final KullaniciRepository kullaniciRepository;
-    private final CevapKayitRepository cevapKayitRepository;
     private final RaporKayitMapper raporKayitMapper;
-    private final CevapKayitMapper cevapKayitMapper;
+
     private final RaporKayitDurumService raporKayitDurumService;
+    private final AnaRaporTuruService anaRaporTuruService;
+    private final RaporTuruService raporTuruService;
+    private final VergiKoduService vergiKoduService;
+    private final CevapKayitService cevapKayitService;
 
     @Transactional(readOnly = true)
     public Page<RaporSorguResponseDto> raporlariSorgula(RaporSorguRequestDto request, Pageable pageable) {
-        if (request.getDuzenlemeTarihiBaslangic() != null && request.getDuzenlemeTarihiBitis() != null &&
-                request.getDuzenlemeTarihiBaslangic().isAfter(request.getDuzenlemeTarihiBitis())) {
+        if (request.getDuzenlemeTarihiBaslangic() != null
+                && request.getDuzenlemeTarihiBitis() != null
+                && request.getDuzenlemeTarihiBaslangic().isAfter(request.getDuzenlemeTarihiBitis())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Başlangıç tarihi bitiş tarihinden sonra olamaz.");
         }
 
-        return raporKayitRepository.findAll(RaporKayitSpecification.filtrele(request), pageable)
+        return raporKayitRepository.findAll(RaporKayitQuery.filtrele(request), pageable)
                 .map(raporKayitMapper::toSorguResponseDto);
     }
 
     @Transactional
     public RaporKayitResponseDto raporEkle(RaporKayitRequestDto request) {
         if (bosMu(request.getVergiKimlikNo()) && bosMu(request.getTcKimlikNo())) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Vergi Kimlik No veya T.C. Kimlik No girilmelidir."
-            );
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vergi Kimlik No veya T.C. Kimlik No girilmelidir.");
         }
 
-        AnaRaporTuruEntity anaRaporTuru = anaRaporTuruBul(request.getAnaRaporTuruId());
-        RaporTuruEntity raporTuru = raporTuruBul(request.getRaporTuruId());
-        VergiKoduEntity vergiKodu = vergiKoduBul(request.getVergiKoduId());
-        KullaniciEntity kullanici = kullaniciBul();
+        AnaRaporTuruEntity anaRaporTuru = anaRaporTuruService.entityBul(request.getAnaRaporTuruId());
+        RaporTuruEntity raporTuru = raporTuruService.entityBul(request.getRaporTuruId());
+        VergiKoduEntity vergiKodu = vergiKoduService.entityBul(request.getVergiKoduId());
 
-        if (!raporTuru.getAnaRaporTuruId().getId().equals(anaRaporTuru.getId())) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Seçilen rapor türü ana rapor türüyle eşleşmiyor."
-            );
-        }
+        raporTuruService.uyumlulukDogrula(raporTuru, anaRaporTuru);
 
         RaporKayitEntity raporKayit = raporKayitMapper.toRaporKayitEntity(request);
         raporKayit.setAnaRaporTuruId(anaRaporTuru);
         raporKayit.setRaporTuruId(raporTuru);
-        raporKayit.setKullaniciId(kullanici);
         raporKayit.setVergiKoduId(vergiKodu);
         raporKayit.setRaporKayitNo(raporKayitNoOlustur());
         raporKayit.setDurum(DurumEnum.KAYITLI);
@@ -91,6 +79,7 @@ public class RaporKayitService {
     @Transactional
     public RaporKayitResponseDto raporGuncelle(UUID id, GuncelleRaporKayitRequestDto request) {
         RaporKayitEntity raporKayit = raporKayitBul(id);
+
         raporKayitDurumService.guncellenebilirOldugunuDogrula(raporKayit);
         raporKayitMapper.updateEntityFromDto(request, raporKayit);
 
@@ -102,26 +91,20 @@ public class RaporKayitService {
         RaporKayitEntity raporKayit = raporKayitBul(id);
 
         if (!"Teftiş Raporu".equalsIgnoreCase(raporKayit.getAnaRaporTuruId().getAd())) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Cevap kaydı yalnızca Teftiş Raporu için yapılabilir."
-            );
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cevap kaydı yalnızca Teftiş Raporu için yapılabilir.");
         }
 
         if (raporKayit.getRaporTarihi() != null && request.getCevapTarihi().isBefore(raporKayit.getRaporTarihi())) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Cevap tarihi rapor tarihinden önce olamaz."
-            );
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cevap tarihi rapor tarihinden önce olamaz.");
         }
 
         raporKayitDurumService.durumGecisiniUygula(raporKayit, DurumEnum.CEVAPLANDI);
 
-        CevapKayitEntity cevapKayit = cevapKayitMapper.toCevapKayitEntity(request, raporKayit);
-        CevapKayitEntity kaydedilenCevap = cevapKayitRepository.save(cevapKayit);
+        CevapKayitResponseDto response = cevapKayitService.cevapOlustur(request, raporKayit);
+
         raporKayitRepository.save(raporKayit);
 
-        return cevapKayitMapper.toCevapKayitResponse(kaydedilenCevap);
+        return response;
     }
 
     @Transactional
@@ -135,16 +118,12 @@ public class RaporKayitService {
     public TahakkukResponseDto tahakkukKes(UUID id) {
         RaporKayitEntity raporKayit = raporKayitBul(id);
         String tahakkukFisNo = tahakkukFisNoOlustur();
+
         raporKayitDurumService.durumGecisiniUygula(raporKayit, DurumEnum.TAHAKKUK_KESILDI);
         raporKayit.setTahakkukFisNo(tahakkukFisNo);
         raporKayitRepository.save(raporKayit);
 
-        return new TahakkukResponseDto(
-                id,
-                tahakkukFisNo,
-                raporKayit.getDurum(),
-                "Tahakkuk başarıyla kesildi."
-        );
+        return new TahakkukResponseDto(id, tahakkukFisNo, raporKayit.getDurum(), "Tahakkuk başarıyla kesildi.");
     }
 
     private RaporKayitEntity raporKayitBul(UUID id) {
@@ -152,37 +131,11 @@ public class RaporKayitService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Rapor bulunamadı."));
     }
 
-    private AnaRaporTuruEntity anaRaporTuruBul(UUID id) {
-        return anaRaporTuruRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ana rapor türü bulunamadı."));
-    }
-
-    private RaporTuruEntity raporTuruBul(UUID id) {
-        return raporTuruRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Rapor türü bulunamadı."));
-    }
-
-    private VergiKoduEntity vergiKoduBul(UUID id) {
-        return vergiKoduRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vergi kodu bulunamadı."));
-    }
-
-    private KullaniciEntity kullaniciBul() {
-        return kullaniciRepository.findAll().stream().findFirst()
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST,
-                        "Kayıt oluşturmak için veritabanında en az bir kullanıcı bulunmalıdır."
-                ));
-    }
-
     private String raporKayitNoOlustur() {
         String raporKayitNo;
-
         do {
-            raporKayitNo = "RK-" + LocalDate.now().getYear() + "-" +
-                    UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+            raporKayitNo = "RK-" + LocalDate.now().getYear() + "-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
         } while (raporKayitRepository.existsByRaporKayitNoIgnoreCase(raporKayitNo));
-
         return raporKayitNo;
     }
 

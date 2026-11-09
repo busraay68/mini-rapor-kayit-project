@@ -1,6 +1,5 @@
 package org.example.miniraporkayit.dto.request;
 
-import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
@@ -8,6 +7,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.example.miniraporkayit.enumeration.DurumEnum;
+import org.example.miniraporkayit.validation.ValidTckn;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
@@ -24,7 +24,7 @@ public class RaporSorguRequestDto {
     @Pattern(regexp = "\\d{10}", message = "Vergi Kimlik No 10 haneli olmalıdır.")
     private String vergiKimlikNo;
 
-    @Pattern(regexp = "\\d{11}", message = "T.C. Kimlik No 11 haneli olmalıdır.")
+    @ValidTckn
     private String tcKimlikNo;
 
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)

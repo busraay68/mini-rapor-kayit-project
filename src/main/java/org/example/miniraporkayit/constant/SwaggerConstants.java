@@ -45,4 +45,13 @@ public class SwaggerConstants {
     public final String TAHAKKUK_DESC = "Rapor için bir tahakkuk fiş numarası üretir ve durumunu TAHAKKUK_KESILDI yapar.";
     public final String TAHAKKUK_200 = "Tahakkuk başarıyla kesildi.";
     public final String TAHAKKUK_400 = "Bu rapor için daha önce tahakkuk kesilmiş.";
+
+    public final String KIMLIK_TAG_NAME = "Kimlik İşlemleri";
+    public final String KIMLIK_TAG_DESC = "VKN veya TCKN üzerinden unvan sorgulama API'leri";
+
+    public final String KIMLIK_SORGULA_SUMMARY = "Kimlik Numarası ile Unvan Sorgulama";
+    public final String KIMLIK_SORGULA_DESC = "Verilen Vergi Kimlik No (VKN) veya TC Kimlik No (TCKN) parametresine göre eşleşen unvanı döner.";
+    public final String KIMLIK_SORGULA_200 = "Unvan başarıyla bulundu.";
+    public final String KIMLIK_SORGULA_400 = "Geçersiz veya eksik kimlik parametresi (10 haneli VKN veya 11 haneli TCKN girilmelidir).";
+    public final String KIMLIK_SORGULA_404 = "Verilen kimlik numarasına ait sistemde kayıt bulunamadı.";
 }

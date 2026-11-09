@@ -2,7 +2,7 @@ package org.example.miniraporkayit.repository;
 
 import org.example.miniraporkayit.entity.RaporKayitEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.querydsl.QuerydslPredicateExecutor;
 import org.springframework.stereotype.Repository;
 
 import java.util.UUID;
@@ -10,7 +10,7 @@ import java.util.UUID;
 @Repository
 public interface RaporKayitRepository extends
         JpaRepository<RaporKayitEntity, UUID>,
-        JpaSpecificationExecutor<RaporKayitEntity> {
+        QuerydslPredicateExecutor<RaporKayitEntity> {
 
     boolean existsByRaporKayitNoIgnoreCase(String raporKayitNo);
 }

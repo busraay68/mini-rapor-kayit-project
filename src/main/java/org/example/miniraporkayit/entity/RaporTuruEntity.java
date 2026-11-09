@@ -29,5 +29,4 @@ public class RaporTuruEntity {
 
     private String ad;
 
-
 }

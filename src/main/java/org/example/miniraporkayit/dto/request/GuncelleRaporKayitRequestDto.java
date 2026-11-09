@@ -7,6 +7,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.example.miniraporkayit.validation.ValidTckn;
 
 import java.time.LocalDate;
 import java.util.UUID;
@@ -21,7 +22,7 @@ public class GuncelleRaporKayitRequestDto {
     @Pattern(regexp = "\\d{10}", message = "Vergi Kimlik No 10 haneli olmalıdır.")
     private String vergiKimlikNo;
 
-    @Pattern(regexp = "\\d{11}", message = "T.C. Kimlik No 11 haneli olmalıdır.")
+    @ValidTckn
     private String tcKimlikNo;
     private String unvan;
     private UUID vergiKoduId;
