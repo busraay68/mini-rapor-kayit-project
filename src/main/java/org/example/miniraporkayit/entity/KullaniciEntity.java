@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.example.miniraporkayit.validation.ValidTckn;
 
 import java.util.UUID;
 
@@ -21,7 +22,7 @@ public class KullaniciEntity {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(columnDefinition = "CHAR(11)")
+    @ValidTckn
     private String tcKimlikNo;
 
     @Column(length =15)

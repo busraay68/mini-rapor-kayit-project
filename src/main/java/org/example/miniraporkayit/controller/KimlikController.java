@@ -42,9 +42,6 @@ public class KimlikController {
             return ResponseEntity.badRequest().body("VKN veya TCKN'den biri mutlaka girilmelidir.");
         }
 
-        if (!isVknBlank && !isTcknBlank) {
-            return ResponseEntity.badRequest().body("VKN ve TCKN aynı anda girilemez. Lütfen sorgulama için sadece birini kullanınız.");
-        }
 
         KimlikResponseDto response = kimlikService.getUnvanByKimlikNo(request);
         return ResponseEntity.ok(response);

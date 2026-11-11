@@ -39,9 +39,11 @@ public class RaporKayitRequestDto{
     @PastOrPresent(message = "Düzenleme tarihi ileri bir tarih olamaz.")
     private LocalDate duzenlemeTarihi;
 
+    @NotNull(message = "Rapor tarihi zorunludur.")
     @PastOrPresent(message = "Rapor tarihi ileri bir tarih olamaz.")
     private LocalDate raporTarihi;
 
+    @NotBlank(message = "Rapor numarası zorunludur.")
     @Size(max = 50, message = "Rapor numarası en fazla 50 karakter olabilir.")
     private String raporNumarasi;
 
