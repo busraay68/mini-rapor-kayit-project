@@ -1,0 +1,464 @@
+<p-toast></p-toast>
+<p-confirmDialog></p-confirmDialog>
+
+@if (oturumKontrolEdiliyor) {
+  <div class="login-loading">Oturum kontrol ediliyor…</div>
+} @else if (!kullanici) {
+
+  <section class="login-page">
+    <div class="login-visual" aria-hidden="true"></div>
+    <div class="login-panel">
+      <form [formGroup]="loginForm" (ngSubmit)="girisYap()" class="login-form">
+        <div class="field">
+          <label for="loginKimlik">T.C. Kimlik No / Kullanıcı Kodu</label>
+          <input pInputText id="loginKimlik" class="w-full"
+                 formControlName="kullaniciKoduOrTc"
+                 autocomplete="username"
+                 placeholder="T.C. Kimlik No / Kullanıcı Kodu yazınız" />
+        </div>
+        <div class="field">
+          <label for="loginSifre">Şifre</label>
+          <input pInputText id="loginSifre" type="password" class="w-full"
+                 formControlName="sifre"
+                 autocomplete="current-password"
+                 placeholder="Şifrenizi yazınız" />
+          <small class="login-hint"></small>
+        </div>
+        <p-button type="submit" label="Giriş Yap"
+                  [loading]="girisYukleniyor"
+                  [disabled]="loginForm.invalid || girisYukleniyor"
+                  styleClass="login-submit w-full"></p-button>
+      </form>
+    </div>
+  </section>
+} @else {
+  <main class="page-shell">
+    <header class="top-bar">
+      <div class="user-info">
+        <span>VD Kullanıcısı<br />{{ kullanici.kullaniciKodu }}</span>
+        <button type="button" class="toolbar-button" (click)="cikisYap()">Çıkış Yap</button>
+      </div>
+    </header>
+
+    <section class="panel" aria-labelledby="query-title">
+      <h1 id="query-title" class="panel-title">Sorgulama Kriterleri</h1>
+      <form class="query-form grid" [formGroup]="queryForm" (ngSubmit)="sorgula()">
+        <div class="field col-12 md:col-6 xl:col-4">
+          <label for="raporKayitNo">Rapor Kayıt No</label>
+          <input id="raporKayitNo" type="text" formControlName="raporKayitNo" maxlength="32" />
+        </div>
+        <div class="field col-12 md:col-6 xl:col-4">
+          <label for="vergiKimlikNo">Vergi Kimlik No</label>
+          <input id="vergiKimlikNo" type="text" formControlName="vergiKimlikNo" inputmode="numeric" maxlength="10" />
+        </div>
+        <div class="field col-12 md:col-6 xl:col-4">
+          <label for="tcKimlikNo">T.C. Kimlik No</label>
+          <input id="tcKimlikNo" type="text" formControlName="tcKimlikNo" inputmode="numeric" maxlength="11" />
+        </div>
+
+        <div class="field col-12 md:col-6 xl:col-4">
+          <label>Düzenleme Tarih Aralığı</label>
+          <div class="flex gap-2">
+            <input aria-label="Başlangıç tarihi" type="date" formControlName="baslangicTarihi" class="flex-1" />
+            <span class="flex align-items-center">-</span>
+            <input aria-label="Bitiş tarihi" type="date" formControlName="bitisTarihi" class="flex-1" />
+          </div>
+        </div>
+
+        <div class="field col-12 md:col-6 xl:col-4">
+          <label for="anaRaporTuruId">Ana Rapor Türü</label>
+          <select id="anaRaporTuruId" formControlName="anaRaporTuruId">
+            <option value="">Seçiniz</option>
+
+            @for (tur of anaTurListesi; track tur.id) {
+              <option [value]="tur.id">{{tur.ad}}</option>
+            }
+          </select>
+        </div>
+        <div class="field col-12 md:col-6 xl:col-4">
+          <label for="raporTuruId">Rapor Türü</label>
+          <select id="raporTuruId" formControlName="raporTuruId">
+            <option value="">Seçiniz</option>
+            @for (tur of sorguRaporTurleri; track tur.id) {
+              <option [value]="tur.id">{{tur.ad}}</option>
+            }
+          </select>
+        </div>
+        <div class="field col-12 md:col-6 xl:col-4">
+          <label for="durum">Durum</label>
+          <select id="durum" formControlName="durum">
+            <option value="">Seçiniz</option>
+            @for (durum of durumlar; track durum) {
+              <option [value]="durum">{{durum}}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-actions col-12 flex justify-content-end gap-2">
+          <button class="button button-link" type="button" (click)="temizle()">Temizle</button>
+          <button class="button button-primary" type="submit" [disabled]="yukleniyor">Sorgula</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel result-panel" aria-labelledby="result-title">
+      <h2 id="result-title" class="panel-title">Rapor Kayıt Defteri Bilgileri Listesi</h2>
+
+      <div class="result-toolbar">
+        <button class="toolbar-button" type="button" (click)="configDialogAcik = true">Tabloya Sütun Ekle/Çıkar</button>
+        <div class="toolbar-actions">
+          <button class="toolbar-button" type="button" (click)="yeniKayit()">Yeni Kayıt</button>
+          <button class="toolbar-button" type="button" [disabled]="!tahakkukaUygun || yukleniyor" (click)="tahakkukKes()">Tahakkuk Kes</button>
+          <button class="toolbar-button" type="button" [disabled]="!cevapKaydinaUygun || yukleniyor" (click)="cevapKaydiAc()">Cevap Kaydı</button>
+          <button class="toolbar-button" type="button" [disabled]="!guncellemeyeUygun || yukleniyor" (click)="duzenlemeAc()">Güncelle</button>
+          <button class="toolbar-button danger-action" type="button" [disabled]="!iptaleUygun || yukleniyor" (click)="iptalOnayi()">İptal Et</button>
+          <button class="toolbar-button" type="button" [disabled]="!goruntulemeyeUygun || yukleniyor" (click)="goruntule()">Görüntüle</button>
+        </div>
+      </div>
+
+      <label class="page-size">Sayfa başı kayıt
+        <select [value]="size" (change)="setSize($any($event.target).value)">
+          <option>10</option><option>25</option><option>50</option><option>100</option>
+        </select>
+      </label>
+
+      <div class="table-wrapper">
+        <p-table [value]="sonuc?.content || []" selectionMode="single" [(selection)]="seciliKayit" dataKey="id" styleClass="p-datatable-striped p-datatable-gridlines">
+
+          <ng-template pTemplate="header">
+            <tr>
+
+              @for (sutun of sutunlar; track sutun) {
+                <th [hidden]="!gorunenSutunlar.has(sutun)">{{sutun}}</th>
+              }
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="body" let-kayit>
+            <tr [pSelectableRow]="kayit" (click)="kayitSec(kayit)">
+              @for (sutun of sutunlar; track sutun) {
+                <td [hidden]="!gorunenSutunlar.has(sutun)">
+
+
+                  @switch (sutun) {
+                    @case ('Seç') { <p-tableRadioButton [value]="kayit"></p-tableRadioButton> }
+                    @case ('Rapor Kayıt No') { {{kayit.raporKayitNo}} }
+                    @case ('Vergi Kimlik No') { {{kayit.vergiKimlikNo}} }
+                    @case ('T.C. Kimlik No') { {{kayit.tcKimlikNo}} }
+                    @case ('Ünvan') { {{kayit.unvan}} }
+                    @case ('Düzenleme Tarihi') { {{kayit.duzenlemeTarihi | date:'dd.MM.yyyy'}} }
+                    @case ('Vergi Kodu') { {{kayit.vergiKodu}} }
+                    @case ('Vergi Adı') { {{kayit.vergiAdi}} }
+                    @case ('Ana Rapor Türü') { {{kayit.anaRaporTuruAdi}} }
+                    @case ('Rapor Türü') { {{kayit.raporTuruAdi}} }
+                    @case ('Tahakkuk Fiş No') { {{kayit.tahakkukFisNo}} }
+                    @case ('Durum') { {{kayit.durum}} }
+                  }
+                </td>
+              }
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td [attr.colspan]="gorunenSutunlar.size" class="empty-state">
+                {{yukleniyor ? 'Yükleniyor…' : sorgulandi ? 'Arama kriterlerine uygun kayıt bulunamadı.' : 'Kayıtları görmek için sorgulama yapınız.'}}
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+
+
+      @if (sonuc) {
+        <div class="pagination">
+
+    <span>
+      {{ sonuc.totalElements }} kayıt ·
+      Sayfa {{ page + 1 }} / {{ sonuc.totalPages || 1 }}
+    </span>
+
+          <button
+            class="toolbar-button"
+            type="button"
+            (click)="sorgula(page - 1)"
+            [disabled]="page <= 0 || yukleniyor">
+            Önceki
+          </button>
+
+          <button
+            class="toolbar-button"
+            type="button"
+            (click)="sorgula(page + 1)"
+            [disabled]="page + 1 >= sonuc.totalPages || yukleniyor">
+            Sonraki
+          </button>
+
+        </div>
+      }
+    </section>
+
+
+    <p-dialog
+      header="Rapor Oluştur"
+      [(visible)]="formAcik"
+      [modal]="true"
+      [style]="{ width: '720px', maxWidth: '95vw' }">
+
+      <form [formGroup]="createForm" (ngSubmit)="kaydet()" class="grid m-0">
+
+        <div class="field col-12 md:col-6">
+          <label for="yeniVkn">Vergi Kimlik No</label>
+          <input
+            pInputText
+            id="yeniVkn"
+            formControlName="vergiKimlikNo"
+            inputmode="numeric"
+            maxlength="10"
+            class="w-full" />
+          @if (createForm.controls.vergiKimlikNo.touched && createForm.controls.vergiKimlikNo.invalid) {
+            <small class="text-red-500">VKN 10 rakamdan oluşmalıdır.</small>
+          }
+        </div>
+
+        <div class="field col-12 md:col-6">
+          <label for="yeniTckn">T.C. Kimlik No</label>
+          <input
+            pInputText
+            id="yeniTckn"
+            formControlName="tcKimlikNo"
+            inputmode="numeric"
+            maxlength="11"
+            class="w-full" />
+          @if (createForm.controls.tcKimlikNo.touched && createForm.controls.tcKimlikNo.invalid) {
+            <small class="text-red-500">TCKN 11 rakamdan oluşmalıdır.</small>
+          }
+        </div>
+
+        <div class="field col-12">
+          <label for="yeniUnvan">Ad Soyad / Ünvan *</label>
+          <input
+            pInputText
+            id="yeniUnvan"
+            formControlName="unvan"
+            maxlength="120"
+            [readOnly]="unvanOtomatik"
+            class="w-full" />
+
+          @if (createForm.controls.unvan.touched && createForm.controls.unvan.invalid) {
+            <small class="text-red-500">Ad Soyad / Ünvan zorunludur (en fazla 120 karakter).</small>
+          }
+        </div>
+
+        <div class="field col-12 md:col-6">
+          <label for="yeniVergiKodu">Vergi Kodu *</label>
+          <p-select
+            inputId="yeniVergiKodu"
+            formControlName="vergiKoduId"
+            [options]="vergiKodlari"
+            optionLabel="ad"
+            optionValue="id"
+            placeholder="Vergi kodu seçiniz"
+            [filter]="true"
+            filterBy="kod,ad"
+            appendTo="body"
+            class="w-full">
+            <ng-template #item let-kod>
+              {{ kod.kod }} - {{ kod.ad }}
+            </ng-template>
+          </p-select>
+        </div>
+
+        <div class="field col-12 md:col-6">
+          <label for="yeniAnaTur">Ana Rapor Türü *</label>
+          <p-select
+            inputId="yeniAnaTur"
+            formControlName="anaRaporTuruId"
+            [options]="anaTurListesi"
+            optionLabel="ad"
+            optionValue="id"
+            placeholder="Ana rapor türü seçiniz"
+            appendTo="body"
+            class="w-full">
+          </p-select>
+        </div>
+
+        <div class="field col-12 md:col-6">
+          <label for="yeniRaporTuru">Rapor Türü *</label>
+          <p-select
+            inputId="yeniRaporTuru"
+            formControlName="raporTuruId"
+            [options]="raporTurleri"
+            optionLabel="ad"
+            optionValue="id"
+            placeholder="Rapor türü seçiniz"
+            [disabled]="!createForm.controls.anaRaporTuruId.value"
+            appendTo="body"
+            class="w-full">
+          </p-select>
+        </div>
+
+        <div class="field col-12 md:col-6">
+          <label for="yeniDuzenlemeTarihi">Düzenleme Tarihi *</label>
+          <p-datepicker
+            inputId="yeniDuzenlemeTarihi"
+            formControlName="duzenlemeTarihi"
+            dataType="string"
+            dateFormat="yy-mm-dd"
+            [showIcon]="true"
+            [readonlyInput]="true"
+            [maxDate]="bugun"
+            appendTo="body"
+            styleClass="w-full">
+          </p-datepicker>
+        </div>
+
+        <div class="field col-12 md:col-6">
+          <label for="yeniRaporTarihi">Rapor Tarihi *</label>
+          <p-datepicker
+            inputId="yeniRaporTarihi"
+            formControlName="raporTarihi"
+            dataType="string"
+            dateFormat="yy-mm-dd"
+            [showIcon]="true"
+            [readonlyInput]="true"
+            [maxDate]="bugun"
+            appendTo="body"
+            styleClass="w-full">
+          </p-datepicker>
+        </div>
+
+        <div class="field col-12 md:col-6">
+          <label for="yeniRaporNo">Rapor Numarası *</label>
+          <input
+            pInputText
+            id="yeniRaporNo"
+            formControlName="raporNumarasi"
+            maxlength="50"
+            class="w-full" />
+        </div>
+
+        <div class="field col-12">
+          <label for="yeniAciklama">Açıklama</label>
+          <textarea
+            pTextarea
+            id="yeniAciklama"
+            formControlName="aciklama"
+            maxlength="255"
+            rows="3"
+            class="w-full">
+      </textarea>
+        </div>
+
+        <div class="col-12 flex justify-content-end gap-2">
+          <p-button
+            label="Vazgeç"
+            severity="secondary"
+            [text]="true"
+            [disabled]="yukleniyor"
+            (onClick)="formAcik = false">
+          </p-button>
+
+          <p-button
+            label="Kaydet"
+            type="submit"
+            severity="success"
+            [loading]="yukleniyor">
+          </p-button>
+        </div>
+
+      </form>
+    </p-dialog>
+
+
+    <p-dialog header="Rapor Kaydını Güncelle" [(visible)]="guncelleDialogAcik" [modal]="true" [style]="{ width: '640px' }">
+      <form [formGroup]="updateForm" (ngSubmit)="guncelle()" class="create-form">
+        <div class="field"><label>Vergi Kimlik No</label><input inputmode="numeric" maxlength="10" formControlName="vergiKimlikNo" /></div>
+        <div class="field"><label>T.C. Kimlik No</label><input inputmode="numeric" maxlength="11" formControlName="tcKimlikNo" /></div>
+        <div class="field full-field"><label>Ad Soyad / Ünvan *</label><input maxlength="120" formControlName="unvan" [readOnly]="guncellemeUnvanOtomatik" /></div>
+        <div class="field">
+          <label>Vergi Kodu</label>
+          <select formControlName="vergiKoduId">
+            @for (x of vergiKodlari; track x.id) { <option [value]="x.id">{{x.kod}} — {{x.ad}}</option> }
+          </select>
+        </div>
+        <div class="field">
+          <label>Ana Rapor Türü</label>
+          <select formControlName="anaRaporTuruId">
+            @for (x of anaTurListesi; track x.id) { <option [value]="x.id">{{x.ad}}</option> }
+          </select>
+        </div>
+        <div class="field">
+          <label>Rapor Türü</label>
+          <select formControlName="raporTuruId">
+            @for (x of raporTurleri; track x.id) { <option [value]="x.id">{{x.ad}}</option> }
+          </select>
+        </div>
+        <div class="field"><label>Düzenleme Tarihi *</label><input type="date" formControlName="duzenlemeTarihi" /></div>
+        <div class="field full-field"><label>Açıklama</label><textarea rows="3" maxlength="255" formControlName="aciklama"></textarea></div>
+        <div class="dialog-actions full-field">
+          <button class="button button-link" type="button" (click)="guncelleDialogAcik = false">Vazgeç</button>
+          <button class="button button-primary" type="submit" [disabled]="yukleniyor">{{yukleniyor ? 'Güncelleniyor…' : 'Güncelle'}}</button>
+        </div>
+      </form>
+    </p-dialog>
+
+    <p-dialog header="Cevap Kaydı Oluştur" [(visible)]="cevapDialogAcik" [modal]="true" [style]="{ width: '560px' }">
+      <form [formGroup]="answerForm" (ngSubmit)="cevapKaydet()" class="create-form answer-form">
+        <div class="field"><label>Cevap Numarası *</label><input maxlength="20" formControlName="cevapNumarasi" /></div>
+        <div class="field"><label>Cevap Tarihi *</label><input type="date" formControlName="cevapTarihi" /></div>
+        <div class="field full-field"><label>Sonuç *</label><textarea rows="4" maxlength="255" formControlName="sonuc"></textarea></div>
+        <div class="dialog-actions full-field">
+          <button class="button button-link" type="button" (click)="cevapDialogAcik = false">Vazgeç</button>
+          <button class="button button-primary" type="submit" [disabled]="yukleniyor">{{yukleniyor ? 'Kaydediliyor…' : 'Cevap Kaydet'}}</button>
+        </div>
+      </form>
+    </p-dialog>
+
+    <p-dialog header="Rapor Kayıt Detayı" [(visible)]="detayDialogAcik" [modal]="true" [style]="{ width: '800px' }">
+      @if (goruntulemeKaydi; as kayit) {
+        <dl class="detail-grid">
+          <div><dt>Rapor Kayıt No</dt><dd>{{kayit.raporKayitNo || '—'}}</dd></div>
+          <div><dt>Vergi Kimlik No</dt><dd>{{kayit.vergiKimlikNo || '—'}}</dd></div>
+          <div><dt>T.C. Kimlik No</dt><dd>{{kayit.tcKimlikNo || '—'}}</dd></div>
+          <div><dt>Ad Soyad / Ünvan</dt><dd>{{kayit.unvan || '—'}}</dd></div>
+          <div><dt>Vergi Kodu</dt><dd>{{kayit.vergiKodu || '—'}}</dd></div>
+          <div><dt>Vergi Adı</dt><dd>{{kayit.vergiAdi || '—'}}</dd></div>
+          <div><dt>Ana Rapor Türü</dt><dd>{{kayit.anaRaporTuruAdi || '—'}}</dd></div>
+          <div><dt>Rapor Türü</dt><dd>{{kayit.raporTuruAdi || '—'}}</dd></div>
+          <div><dt>Düzenleme Tarihi</dt><dd>{{kayit.duzenlemeTarihi ? (kayit.duzenlemeTarihi | date:'dd.MM.yyyy') : '—'}}</dd></div>
+          <div><dt>Rapor Tarihi</dt><dd>{{kayit.raporTarihi ? (kayit.raporTarihi | date:'dd.MM.yyyy') : '—'}}</dd></div>
+          <div><dt>Rapor Numarası</dt><dd>{{kayit.raporNumarasi || '—'}}</dd></div>
+          <div><dt>Durum</dt><dd>{{kayit.durum || '—'}}</dd></div>
+          <div><dt>Tahakkuk Fiş No</dt><dd>{{kayit.tahakkukFisNo || '—'}}</dd></div>
+          <div class="detail-wide"><dt>Açıklama</dt><dd>{{kayit.aciklama || '—'}}</dd></div>
+        </dl>
+
+        @if (kayit.cevapKayit; as cevap) {
+          <section class="answer-detail">
+            <h3>Cevap Kaydı</h3>
+            <dl class="detail-grid">
+              <div><dt>Cevap Numarası</dt><dd>{{cevap.cevapNumarasi}}</dd></div>
+              <div><dt>Cevap Tarihi</dt><dd>{{cevap.cevapTarihi | date:'dd.MM.yyyy'}}</dd></div>
+              <div class="detail-wide"><dt>Sonuç</dt><dd>{{cevap.sonuc}}</dd></div>
+            </dl>
+          </section>
+        }
+      }
+      <ng-template pTemplate="footer">
+        <button class="button button-primary" type="button" (click)="detayDialogAcik = false">Kapat</button>
+      </ng-template>
+    </p-dialog>
+
+    <p-dialog header="Sütun Yapılandırması" [(visible)]="configDialogAcik" [modal]="true" [style]="{ width: '340px' }">
+      <div class="column-config">
+        @for (sutun of sutunlar.slice(1); track sutun) {
+          <div class="column-option">
+            <p-checkbox [binary]="true" [inputId]="sutun" [ngModel]="gorunenSutunlar.has(sutun)" (onChange)="sutunGorunurlugunuDegistir(sutun)"></p-checkbox>
+            <label [for]="sutun">{{sutun}}</label>
+          </div>
+        }
+      </div>
+    </p-dialog>
+  </main>
+}
