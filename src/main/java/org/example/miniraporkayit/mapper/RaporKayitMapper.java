@@ -19,6 +19,10 @@ public interface RaporKayitMapper {
     @Mapping(source = "anaRaporTuruId", target = "anaRaporTuruId.id")
     RaporKayitEntity toRaporKayitEntity(RaporKayitRequestDto request);
 
+    @Mapping(target = "vergiKodu", source = "vergiKoduId.kod")
+    @Mapping(target = "vergiAdi", source = "vergiKoduId.ad")
+    @Mapping(target = "anaRaporTuruAdi", source = "anaRaporTuruId.ad")
+    @Mapping(target = "raporTuruAdi", source = "raporTuruId.ad")
     RaporKayitResponseDto toKayitResponse(RaporKayitEntity entity);
 
     @Mapping(source = "vergiKoduId.kod", target = "vergiKodu")
@@ -29,8 +33,8 @@ public interface RaporKayitMapper {
 
     List<RaporSorguResponseDto> toSorguResponseList(List<RaporKayitEntity> entities);
 
-    @Mapping(source = "raporTuruId", target = "raporTuruId.id")
-    @Mapping(source = "vergiKoduId", target = "vergiKoduId.id")
-    @Mapping(source = "anaRaporTuruId", target = "anaRaporTuruId.id")
+    @Mapping(target = "raporTuruId", ignore = true)
+    @Mapping(target = "vergiKoduId", ignore = true)
+    @Mapping(target = "anaRaporTuruId", ignore = true)
     void updateEntityFromDto(GuncelleRaporKayitRequestDto dto, @MappingTarget RaporKayitEntity entity);
 }

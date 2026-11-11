@@ -108,6 +108,32 @@ public class KimlikService {
         return kimlik;
     }
 
+    @Transactional
+    public String unvanGuncelle(String vkn, String tckn, String unvan) {
+
+        if (!dolu(unvan)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Ünvan zorunludur."
+            );
+        }
+
+        KimlikEntity kimlik = kimlikAra(vkn, tckn)
+                .orElseGet(() -> KimlikEntity.builder().build());
+
+        if (dolu(vkn)) {
+            kimlik.setVergiKimlikNo(vkn);
+        }
+
+        if (dolu(tckn)) {
+            kimlik.setTcKimlikNo(tckn);
+        }
+
+        kimlik.setUnvan(unvan.trim());
+
+        return kimlikRepository.save(kimlik).getUnvan();
+    }
+
     private boolean dolu(String deger) {
         return deger != null && !deger.isBlank();
     }

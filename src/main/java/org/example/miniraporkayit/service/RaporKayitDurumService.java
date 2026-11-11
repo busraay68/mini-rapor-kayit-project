@@ -32,16 +32,27 @@ public class RaporKayitDurumService {
         }
     }
 
-    public void durumGecisiniUygula(RaporKayitEntity raporKayit, DurumEnum yeniDurum) {
-        List<DurumEnum> izinliDurumlar = IZINLI_DURUM_GECISLERI.get(raporKayit.getDurum());
+    public void durumGecisiniUygula(RaporKayitEntity raporKayit, DurumEnum hedefDurum) {
+        DurumEnum mevcutDurum = raporKayit.getDurum();
 
-        if (!izinliDurumlar.contains(yeniDurum)) {
+        boolean izinli = switch (hedefDurum) {
+            case CEVAPLANDI, IPTAL ->
+                    mevcutDurum == DurumEnum.KAYITLI;
+
+            case TAHAKKUK_KESILDI ->
+                    mevcutDurum == DurumEnum.KAYITLI
+                            || mevcutDurum == DurumEnum.CEVAPLANDI;
+
+            default -> false;
+        };
+
+        if (!izinli) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Rapor " + raporKayit.getDurum() + " durumundan " + yeniDurum + " durumuna geçirilemez."
+                    "Bu rapor için durum geçişine izin verilmiyor."
             );
         }
 
-        raporKayit.setDurum(yeniDurum);
+        raporKayit.setDurum(hedefDurum);
     }
 }

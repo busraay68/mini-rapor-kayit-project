@@ -1,8 +1,6 @@
 package org.example.miniraporkayit.dto.request;
 
-import jakarta.validation.constraints.PastOrPresent;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -24,13 +22,30 @@ public class GuncelleRaporKayitRequestDto {
 
     @ValidTckn
     private String tcKimlikNo;
+
+    @NotBlank
     private String unvan;
+
+    @NotNull
     private UUID vergiKoduId;
+
+    @NotNull
     private UUID anaRaporTuruId;
+
+    @NotNull
     private UUID raporTuruId;
 
+    @NotNull
     @PastOrPresent(message = "Düzenleme tarihi ileri bir tarih olamaz.")
     private LocalDate duzenlemeTarihi;
+
+    @NotNull
+    @PastOrPresent(message = "Rapor tarihi ileri bir tarih olamaz.")
+    private LocalDate raporTarihi;
+
+    @NotBlank(message = "Rapor numarası zorunludur.")
+    @Size(max = 50)
+    private String raporNumarasi;
 
     @Size(max = 255, message = "Açıklama en fazla 255 karakter olabilir.")
     private String aciklama;

@@ -109,47 +109,118 @@ public class RaporKayitService {
         return raporKayitMapper.toKayitResponse(raporKayitBul(id));
     }
 
+
     @Transactional
-    public RaporKayitResponseDto raporGuncelle(UUID id, GuncelleRaporKayitRequestDto request) {
+    public RaporKayitResponseDto raporGuncelle(
+            UUID id,
+            GuncelleRaporKayitRequestDto request) {
+
         RaporKayitEntity raporKayit = raporKayitBul(id);
         raporKayitDurumService.guncellenebilirOldugunuDogrula(raporKayit);
 
-        raporKayitMapper.updateEntityFromDto(request, raporKayit);
+        if (bosMu(request.getVergiKimlikNo())
+                && bosMu(request.getTcKimlikNo())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "VKN veya TCKN girilmelidir."
+            );
+        }
 
-        raporKayit.setUnvan(
-                kimlikService.unvanBelirle(
-                        request.getVergiKimlikNo(),
-                        request.getTcKimlikNo(),
-                        request.getUnvan()
-                )
+        AnaRaporTuruEntity anaRaporTuru =
+                anaRaporTuruService.entityBul(request.getAnaRaporTuruId());
+
+        RaporTuruEntity raporTuru =
+                raporTuruService.entityBul(request.getRaporTuruId());
+
+        VergiKoduEntity vergiKodu =
+                vergiKoduService.entityBul(request.getVergiKoduId());
+
+        raporTuruService.uyumlulukDogrula(raporTuru, anaRaporTuru);
+
+        String unvan = kimlikService.unvanGuncelle(
+                request.getVergiKimlikNo(),
+                request.getTcKimlikNo(),
+                request.getUnvan()
         );
 
-        RaporKayitEntity guncellenmisKayit = raporKayitRepository.save(raporKayit);
-        return raporKayitMapper.toKayitResponse(guncellenmisKayit);
+        raporKayitMapper.updateEntityFromDto(request, raporKayit);
+
+        raporKayit.setAnaRaporTuruId(anaRaporTuru);
+        raporKayit.setRaporTuruId(raporTuru);
+        raporKayit.setVergiKoduId(vergiKodu);
+        raporKayit.setUnvan(unvan);
+
+        return raporKayitMapper.toKayitResponse(
+                raporKayitRepository.save(raporKayit)
+        );
     }
 
     @Transactional
-    public CevapKayitResponseDto cevapKayit(UUID id, CevapKayitRequestDto request) {
+    public CevapKayitResponseDto cevapKayit(
+            UUID id,
+            CevapKayitRequestDto request) {
+
         RaporKayitEntity raporKayit = raporKayitBul(id);
-        if (!"Teftiş Raporu".equalsIgnoreCase(raporKayit.getAnaRaporTuruId().getAd())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Cevap kaydı yalnızca Teftiş Raporu için yapılabilir.");
+
+        if (raporKayit.getDurum() != DurumEnum.KAYITLI
+                || raporKayit.getCevapKayit() != null) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Bu rapora cevap kaydı yapılamaz veya daha önce cevap girilmiştir."
+            );
         }
-        if (raporKayit.getRaporTarihi() != null
-                && request.getCevapTarihi().isBefore(raporKayit.getRaporTarihi())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Cevap tarihi rapor tarihinden önce olamaz.");
+
+        if (!"Teftiş Raporu".equalsIgnoreCase(
+                raporKayit.getAnaRaporTuruId().getAd())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Cevap kaydı yalnızca Teftiş Raporu için yapılabilir."
+            );
         }
-        raporKayitDurumService.durumGecisiniUygula(raporKayit, DurumEnum.CEVAPLANDI);
-        CevapKayitResponseDto response = cevapKayitService.cevapOlustur(request, raporKayit);
+
+        LocalDate cevapTarihi = request.getCevapTarihi();
+
+        if (cevapTarihi == null
+                || cevapTarihi.isAfter(LocalDate.now())
+                || (raporKayit.getRaporTarihi() != null
+                && cevapTarihi.isBefore(raporKayit.getRaporTarihi()))) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Cevap tarihi, rapor tarihinden önce veya bugünden sonra olamaz."
+            );
+        }
+
+        CevapKayitResponseDto response =
+                cevapKayitService.cevapOlustur(request, raporKayit);
+
+        raporKayitDurumService.durumGecisiniUygula(
+                raporKayit,
+                DurumEnum.CEVAPLANDI
+        );
+
         raporKayitRepository.save(raporKayit);
+
         return response;
     }
 
     @Transactional
     public void iptalEt(UUID id) {
         RaporKayitEntity raporKayit = raporKayitBul(id);
-        raporKayitDurumService.durumGecisiniUygula(raporKayit, DurumEnum.IPTAL);
+
+        raporKayitDurumService.guncellenebilirOldugunuDogrula(raporKayit);
+
+        if (raporKayit.getCevapKayit() != null) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Cevap kaydı oluşturulmuş rapor iptal edilemez."
+            );
+        }
+
+        raporKayitDurumService.durumGecisiniUygula(
+                raporKayit,
+                DurumEnum.IPTAL
+        );
+
         raporKayitRepository.save(raporKayit);
     }
 
