@@ -92,10 +92,15 @@ export class AppComponent implements OnInit {
     vergiKimlikNo: ['', Validators.pattern(/^\d{10}$/)],
     tcKimlikNo: ['', Validators.pattern(/^\d{11}$/)],
     unvan: ['', [Validators.required, Validators.maxLength(120)]],
-    vergiKoduId: [{ value: '', disabled: true }, Validators.required],
-    anaRaporTuruId: [{ value: '', disabled: true }, Validators.required],
-    raporTuruId: [{ value: '', disabled: true }, Validators.required],
+
+    vergiKoduId: ['', Validators.required],
+    anaRaporTuruId: ['', Validators.required],
+    raporTuruId: ['', Validators.required],
+
     duzenlemeTarihi: ['', Validators.required],
+    raporTarihi: ['', Validators.required],
+    raporNumarasi: ['', [Validators.required, Validators.maxLength(50)]],
+
     aciklama: ['', Validators.maxLength(255)],
   });
 
@@ -123,6 +128,7 @@ export class AppComponent implements OnInit {
 
   anaTurListesi: Referans[] = [];
   raporTurleri: Referans[] = [];
+  guncellemeRaporTurleri: Referans[] = [];
   sorguRaporTurleri: Referans[] = [];
   vergiKodlari: Referans[] = [];
 
@@ -147,6 +153,11 @@ export class AppComponent implements OnInit {
   unvanOtomatik = false;
   guncellemeUnvanOtomatik = false;
 
+  cevapRapor: RaporKaydi | null = null;
+  cevapBugunTarihi = this.bugununTarihi();
+
+  iptalDialogAcik = false;
+
   get seciliKayitAktif(): boolean {
     return !!this.seciliKayit && this.seciliKayit.durum === 'KAYITLI';
   }
@@ -167,7 +178,9 @@ export class AppComponent implements OnInit {
   }
 
   get tahakkukaUygun(): boolean {
-    return this.seciliKayitAktif;
+    return !!this.seciliKayit &&
+      ['KAYITLI', 'CEVAPLANDI'].includes(this.seciliKayit.durum) &&
+      !this.seciliKayit.tahakkukFisNo;
   }
 
   get iptaleUygun(): boolean {
@@ -175,7 +188,6 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    // Sayfa yenilendiğinde sunucudaki oturumu doğrula.
     this.api.oturum().subscribe({
       next: (kullanici) => {
         this.kullanici = kullanici;
@@ -190,23 +202,34 @@ export class AppComponent implements OnInit {
       },
     });
 
-    this.createForm.controls.anaRaporTuruId.valueChanges.subscribe((id) => {
-      this.raporTurleri = [];
-      this.createForm.controls.raporTuruId.setValue('');
-      if (id) {
-        this.api.raporTurleri(id).subscribe({
-          next: (x) => { this.raporTurleri = x; this.cdr.markForCheck(); },
-          error: (e) => this.apiHata(e),
-        });
-      }
-    });
+    this.updateForm.controls.anaRaporTuruId.valueChanges
+      .pipe(
+        switchMap((id) => {
+          this.guncellemeRaporTurleri = [];
+          this.updateForm.controls.raporTuruId.setValue('', {
+            emitEvent: false,
+          });
+
+          return id ? this.api.raporTurleri(id) : of([] as Referans[]);
+        }),
+      )
+      .subscribe({
+        next: (turler) => {
+          this.guncellemeRaporTurleri = turler;
+          this.cdr.markForCheck();
+        },
+        error: (error) => this.apiHata(error),
+      });
 
     this.queryForm.controls.anaRaporTuruId.valueChanges.subscribe((id) => {
       this.sorguRaporTurleri = [];
       this.queryForm.controls.raporTuruId.setValue('');
       if (id) {
         this.api.raporTurleri(id).subscribe({
-          next: (x) => { this.sorguRaporTurleri = x; this.cdr.markForCheck(); },
+          next: (x) => {
+            this.sorguRaporTurleri = x;
+            this.cdr.markForCheck();
+          },
           error: (e) => this.apiHata(e),
         });
       }
@@ -252,12 +275,12 @@ export class AppComponent implements OnInit {
                 this.messageService.add({
                   severity: 'warn',
                   summary: 'Ünvan Sorgulama',
-                  detail: mesaj
+                  detail: mesaj,
                 });
 
                 this.cdr.markForCheck();
                 return of(null);
-              })
+              }),
             );
           }),
         )
@@ -315,9 +338,11 @@ export class AppComponent implements OnInit {
       },
       error: (error: HttpErrorResponse) => {
         this.girisYukleniyor = false;
-        this.hataGoster(error.status === 401
-          ? 'Kullanıcı kodu / TCKN veya şifre hatalı.'
-          : `Giriş başarısız. HTTP: ${error.status}`);
+        this.hataGoster(
+          error.status === 401
+            ? 'Kullanıcı kodu / TCKN veya şifre hatalı.'
+            : `Giriş başarısız. HTTP: ${error.status}`,
+        );
         this.cdr.markForCheck();
       },
     });
@@ -492,7 +517,7 @@ export class AppComponent implements OnInit {
             this.basariGoster(`${kayit.raporKayitNo} numaralı kayıt oluşturuldu.`);
 
             this.queryForm.reset();
-            this.queryForm.patchValue({ raporKayitNo: kayit.raporKayitNo });
+            this.queryForm.patchValue({ raporKayitNo: kayit.raporKayitNo }, { emitEvent: false });
             this.sorgula(0);
 
             this.cdr.markForCheck();
@@ -544,40 +569,64 @@ export class AppComponent implements OnInit {
 
   duzenlemeAc(): void {
     if (!this.guncellemeyeUygun || !this.seciliKayit) return;
-    const kayit = this.seciliKayit;
-    this.updateForm.reset({
-      vergiKimlikNo: kayit.vergiKimlikNo || '',
-      tcKimlikNo: kayit.tcKimlikNo || '',
-      unvan: kayit.unvan || '',
-      vergiKoduId: '',
-      anaRaporTuruId: '',
-      raporTuruId: '',
-      duzenlemeTarihi: kayit.duzenlemeTarihi || '',
-      aciklama: kayit.aciklama || '',
-    });
+
     this.yukleniyor = true;
 
-    forkJoin({ anaTurler: this.api.anaTurler(), vergiKodlari: this.api.vergiKodlari() }).subscribe({
-      next: ({ anaTurler, vergiKodlari }) => {
-        const anaTur = anaTurler.find((tur) => tur.ad === kayit.anaRaporTuruAdi);
-        const vergiKodu = vergiKodlari.find((kod) => kod.kod === kayit.vergiKodu);
-        if (!anaTur || !vergiKodu) {
+    forkJoin({
+      kayit: this.api.goruntule(this.seciliKayit.id),
+      anaTurler: this.api.anaTurler(),
+      vergiKodlari: this.api.vergiKodlari(),
+    }).subscribe({
+      next: ({ kayit, anaTurler, vergiKodlari }) => {
+        if (kayit.durum !== 'KAYITLI') {
           this.yukleniyor = false;
-          this.hataGoster('Kayıt için rapor türü veya vergi kodu eşleştirilemedi.');
-          this.cdr.markForCheck();
+          this.hataGoster('Bu rapor güncellenemez.');
+          this.sorgula(this.page);
           return;
         }
-        this.updateForm.patchValue({ anaRaporTuruId: anaTur.id, vergiKoduId: vergiKodu.id });
+
+        const anaTur = anaTurler.find((x) => x.ad === kayit.anaRaporTuruAdi);
+
+        const vergiKodu = vergiKodlari.find((x) => x.kod === kayit.vergiKodu);
+
+        if (!anaTur || !vergiKodu) {
+          this.yukleniyor = false;
+          this.hataGoster('Rapor türü veya vergi kodu bulunamadı.');
+          return;
+        }
+
+        this.anaTurListesi = anaTurler;
+        this.vergiKodlari = vergiKodlari;
+
         this.api.raporTurleri(anaTur.id).subscribe({
-          next: (raporTurleri) => {
-            const raporTuru = raporTurleri.find((tur) => tur.ad === kayit.raporTuruAdi);
+          next: (turler) => {
+            const raporTuru = turler.find((x) => x.ad === kayit.raporTuruAdi);
+
             this.yukleniyor = false;
+
             if (!raporTuru) {
-              this.hataGoster('Kayıt için rapor türü eşleştirilemedi.');
+              this.hataGoster('Rapor türü eşleştirilemedi.');
               return;
             }
-            this.raporTurleri = raporTurleri;
-            this.updateForm.controls.raporTuruId.setValue(raporTuru.id);
+
+            this.guncellemeRaporTurleri = turler;
+
+            this.updateForm.reset(
+              {
+                vergiKimlikNo: String(kayit.vergiKimlikNo ?? '').replace(/\s/g, ''),
+                tcKimlikNo: String(kayit.tcKimlikNo ?? '').replace(/\s/g, ''),
+                unvan: kayit.unvan || '',
+                vergiKoduId: vergiKodu.id,
+                anaRaporTuruId: anaTur.id,
+                raporTuruId: raporTuru.id,
+                duzenlemeTarihi: kayit.duzenlemeTarihi || '',
+                raporTarihi: kayit.raporTarihi || '',
+                raporNumarasi: kayit.raporNumarasi || '',
+                aciklama: kayit.aciklama || '',
+              },
+              { emitEvent: false },
+            );
+
             this.guncelleDialogAcik = true;
             this.cdr.markForCheck();
           },
@@ -597,98 +646,202 @@ export class AppComponent implements OnInit {
   }
 
   guncelle(): void {
-    if (!this.seciliKayit || this.updateForm.invalid) {
+    if (!this.guncellemeyeUygun || !this.seciliKayit || this.yukleniyor) {
+      return;
+    }
+
+    if (this.updateForm.invalid) {
       this.updateForm.markAllAsTouched();
-      this.hataGoster('Zorunlu alanları ve biçimleri kontrol edin.');
+
+      const hataliAlanlar = Object.entries(this.updateForm.controls)
+        .filter(([, kontrol]) => kontrol.invalid)
+        .map(([alan]) => alan)
+        .join(', ');
+
+      this.hataGoster(`Şu alanları kontrol edin: ${hataliAlanlar}`);
       return;
     }
+
     const form = this.updateForm.getRawValue();
+
     if (!form.vergiKimlikNo && !form.tcKimlikNo) {
-      this.hataGoster('Vergi Kimlik No veya T.C. Kimlik No alanlarından en az biri girilmelidir.');
+      this.hataGoster('VKN veya TCKN girilmelidir.');
       return;
     }
+
+    if (!form.unvan.trim()) {
+      this.hataGoster('Ünvan boş olamaz.');
+      return;
+    }
+
+    if (form.duzenlemeTarihi > this.bugununTarihi() || form.raporTarihi > this.bugununTarihi()) {
+      this.hataGoster('Tarihler ileri bir tarih olamaz.');
+      return;
+    }
+
+    const id = this.seciliKayit.id;
+
     const request: RaporGuncelleme = {
       ...form,
       vergiKimlikNo: form.vergiKimlikNo || null,
       tcKimlikNo: form.tcKimlikNo || null,
+      unvan: form.unvan.trim(),
       aciklama: form.aciklama || null,
     };
-    this.yukleniyor = true;
-    this.api.guncelle(this.seciliKayit.id, request).subscribe({
-      next: () => {
-        this.guncelleDialogAcik = false;
-        this.basariGoster('Rapor kaydı güncellendi.');
-        this.sorgula(this.page);
-        this.cdr.markForCheck();
-      },
-      error: (error) => {
-        this.apiHata(error);
-        this.yukleniyor = false;
-        this.cdr.markForCheck();
+
+    this.confirmationService.confirm({
+      header: 'Güncelleme Onayı',
+      message: 'Seçili rapor kaydını güncellemek istiyor musunuz?',
+      acceptLabel: 'Evet',
+      rejectLabel: 'Hayır',
+
+      accept: () => {
+        this.yukleniyor = true;
+
+        this.api.guncelle(id, request).subscribe({
+          next: () => {
+            this.yukleniyor = false;
+            this.guncelleDialogAcik = false;
+            this.basariGoster('Rapor kaydı başarıyla güncellendi.');
+            this.sorgula(this.page);
+            this.cdr.markForCheck();
+          },
+          error: (error) => {
+            this.yukleniyor = false;
+            this.apiHata(error);
+            this.cdr.markForCheck();
+          },
+        });
       },
     });
   }
 
   cevapKaydiAc(): void {
-    if (!this.cevapKaydinaUygun) return;
-    this.answerForm.reset({ cevapNumarasi: '', cevapTarihi: this.bugununTarihi(), sonuc: '' });
-    this.cevapDialogAcik = true;
-  }
+    if (!this.cevapKaydinaUygun || !this.seciliKayit || this.yukleniyor) {
+      return;
+    }
 
-  cevapKaydet(): void {
-    if (!this.seciliKayit || this.answerForm.invalid) {
-      this.answerForm.markAllAsTouched();
-      this.hataGoster('Cevap numarası, cevap tarihi ve sonuç alanlarını kontrol edin.');
-      return;
-    }
-    if (this.answerForm.controls.cevapTarihi.value > this.bugununTarihi()) {
-      this.hataGoster('Cevap tarihi ileri bir tarih olamaz.');
-      return;
-    }
-    if (
-      this.seciliKayit?.raporTarihi &&
-      this.answerForm.controls.cevapTarihi.value < this.seciliKayit.raporTarihi
-    ) {
-      this.hataGoster('Cevap tarihi rapor tarihinden önce olamaz.');
-      return;
-    }
-    const request: CevapKaydi = this.answerForm.getRawValue();
     this.yukleniyor = true;
-    this.api.cevapKaydet(this.seciliKayit.id, request).subscribe({
-      next: () => {
-        this.cevapDialogAcik = false;
-        this.basariGoster('Cevap kaydı oluşturuldu.');
-        this.sorgula(this.page);
+
+    this.api.goruntule(this.seciliKayit.id).subscribe({
+      next: (kayit) => {
+        this.yukleniyor = false;
+
+        if (
+          kayit.durum !== 'KAYITLI' ||
+          kayit.anaRaporTuruAdi !== 'Teftiş Raporu' ||
+          kayit.cevapKayit
+        ) {
+          this.hataGoster('Bu rapora cevap kaydı yapılamaz.');
+          this.sorgula(this.page);
+          return;
+        }
+
+        this.cevapRapor = kayit;
+        this.cevapBugunTarihi = this.bugununTarihi();
+
+        this.answerForm.reset({
+          cevapNumarasi: '',
+          cevapTarihi: this.cevapBugunTarihi,
+          sonuc: '',
+        });
+
+        this.cevapDialogAcik = true;
         this.cdr.markForCheck();
       },
       error: (error) => {
-        this.apiHata(error);
         this.yukleniyor = false;
+        this.apiHata(error);
         this.cdr.markForCheck();
       },
     });
   }
 
-  tahakkukKes(): void {
-    if (!this.tahakkukaUygun || !this.seciliKayit) return;
+  cevapKaydet(): void {
+    const kayit = this.cevapRapor;
+
+    if (!kayit || this.yukleniyor) return;
+
+    const form = this.answerForm.getRawValue();
+
+    if (this.answerForm.invalid || !form.cevapNumarasi.trim() || !form.sonuc.trim()) {
+      this.answerForm.markAllAsTouched();
+      this.hataGoster('Cevap alanlarını eksiksiz doldurun.');
+      return;
+    }
+
+    if (
+      form.cevapTarihi > this.bugununTarihi() ||
+      (kayit.raporTarihi && form.cevapTarihi < kayit.raporTarihi)
+    ) {
+      this.hataGoster('Cevap tarihi geçerli tarih aralığında olmalıdır.');
+      return;
+    }
+
     this.confirmationService.confirm({
-      header: 'Tahakkuk Onayı',
-      message: 'Seçili rapor için tahakkuk kesmek istiyor musunuz?',
-      acceptLabel: 'Tahakkuk Kes',
-      rejectLabel: 'Vazgeç',
+      header: 'Cevap Kaydı Onayı',
+      message: `${kayit.raporKayitNo} numaralı rapora cevap kaydı oluşturulsun mu?`,
+      acceptLabel: 'Evet',
+      rejectLabel: 'Hayır',
+
       accept: () => {
         this.yukleniyor = true;
-        this.api.tahakkukKes(this.seciliKayit!.id).subscribe({
+
+        this.api
+          .cevapKaydet(kayit.id, {
+            ...form,
+            cevapNumarasi: form.cevapNumarasi.trim(),
+            sonuc: form.sonuc.trim(),
+          })
+          .subscribe({
+            next: () => {
+              this.yukleniyor = false;
+              this.cevapDialogAcik = false;
+              this.cevapRapor = null;
+
+              this.basariGoster('Cevap kaydı başarıyla oluşturuldu.');
+              this.sorgula(this.page);
+            },
+            error: (error) => {
+              this.yukleniyor = false;
+              this.apiHata(error);
+              this.cdr.markForCheck();
+            },
+          });
+      },
+    });
+  }
+
+  tahakkukKes(): void {
+    if (!this.tahakkukaUygun || !this.seciliKayit || this.yukleniyor) {
+      return;
+    }
+
+    const { id, raporKayitNo } = this.seciliKayit;
+
+    this.confirmationService.confirm({
+      header: 'Tahakkuk Kes Onayı',
+      message: `${raporKayitNo} numaralı rapor için tahakkuk kesilsin mi?`,
+      acceptLabel: 'Evet',
+      rejectLabel: 'Hayır',
+
+      accept: () => {
+        if (this.yukleniyor) return;
+
+        this.yukleniyor = true;
+
+        this.api.tahakkukKes(id).subscribe({
           next: (sonuc) => {
-            this.basariGoster(
-              `Tahakkuk oluşturuldu${sonuc.tahakkukFisNo ? `: ${sonuc.tahakkukFisNo}` : '.'}`,
-            );
+            this.yukleniyor = false;
+
+            this.basariGoster(`Tahakkuk başarıyla kesildi. Fiş No: ${sonuc.tahakkukFisNo}`);
+
             this.sorgula(this.page);
             this.cdr.markForCheck();
           },
           error: (error) => {
-            this.apiHata(error);
             this.yukleniyor = false;
+            this.apiHata(error);
             this.cdr.markForCheck();
           },
         });
@@ -697,23 +850,37 @@ export class AppComponent implements OnInit {
   }
 
   iptalOnayi(): void {
-    if (!this.iptaleUygun || !this.seciliKayit) return;
+    if (!this.iptaleUygun || this.yukleniyor) return;
+
+    this.iptalDialogAcik = true;
+  }
+
+  iptalKaydet(): void {
+    if (!this.iptaleUygun || !this.seciliKayit || this.yukleniyor) {
+      return;
+    }
+
+    const kayit = this.seciliKayit;
+
     this.confirmationService.confirm({
       header: 'İptal Onayı',
-      message: `${this.seciliKayit.raporKayitNo} numaralı rapor kaydını iptal etmek istiyor musunuz?`,
-      acceptLabel: 'İptal Et',
-      rejectLabel: 'Vazgeç',
+      message: `${kayit.raporKayitNo} numaralı rapor iptal edilsin mi?`,
+      acceptLabel: 'Evet',
+      rejectLabel: 'Hayır',
       accept: () => {
         this.yukleniyor = true;
-        this.api.iptalEt(this.seciliKayit!.id).subscribe({
+
+        this.api.iptalEt(kayit.id).subscribe({
           next: () => {
-            this.basariGoster('Rapor kaydı iptal edildi.');
+            this.yukleniyor = false;
+            this.iptalDialogAcik = false;
+
+            this.basariGoster('Rapor kaydı başarıyla iptal edildi.');
             this.sorgula(this.page);
-            this.cdr.markForCheck();
           },
           error: (error) => {
-            this.apiHata(error);
             this.yukleniyor = false;
+            this.apiHata(error);
             this.cdr.markForCheck();
           },
         });
@@ -742,10 +909,7 @@ export class AppComponent implements OnInit {
       return;
     }
 
-    const mesaj =
-      error.error?.mesaj ||
-      error.error?.detail ||
-      error.error?.message;
+    const mesaj = error.error?.mesaj || error.error?.detail || error.error?.message;
 
     if (error.status === 0) {
       this.hataGoster('İstek engellendi veya sunucuya ulaşılamadı. Console bölümünü kontrol edin.');

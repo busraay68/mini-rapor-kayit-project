@@ -69,8 +69,11 @@ export interface RaporGuncelleme {
   anaRaporTuruId: string;
   raporTuruId: string;
   duzenlemeTarihi: string;
+  raporTarihi: string;
+  raporNumarasi: string;
   aciklama: string | null;
 }
+
 export interface TahakkukSonucu {
   raporKayitId: string;
   tahakkukFisNo: string;

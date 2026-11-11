@@ -370,49 +370,284 @@
       </form>
     </p-dialog>
 
+    <p-dialog
+      header="Rapor Kaydını Güncelle"
+      [(visible)]="guncelleDialogAcik"
+      [modal]="true"
+      [style]="{ width: '700px', maxWidth: '95vw' }">
 
-    <p-dialog header="Rapor Kaydını Güncelle" [(visible)]="guncelleDialogAcik" [modal]="true" [style]="{ width: '640px' }">
-      <form [formGroup]="updateForm" (ngSubmit)="guncelle()" class="create-form">
-        <div class="field"><label>Vergi Kimlik No</label><input inputmode="numeric" maxlength="10" formControlName="vergiKimlikNo" /></div>
-        <div class="field"><label>T.C. Kimlik No</label><input inputmode="numeric" maxlength="11" formControlName="tcKimlikNo" /></div>
-        <div class="field full-field"><label>Ad Soyad / Ünvan *</label><input maxlength="120" formControlName="unvan" [readOnly]="guncellemeUnvanOtomatik" /></div>
+      <form
+        [formGroup]="updateForm"
+        (ngSubmit)="guncelle()"
+        class="create-form">
+
+        <div class="field full-field">
+          <label>Rapor Kayıt No</label>
+          <input
+            [value]="seciliKayit?.raporKayitNo || ''"
+            readonly
+            class="w-full" />
+        </div>
+
         <div class="field">
-          <label>Vergi Kodu</label>
+          <label>Vergi Kimlik No</label>
+          <input
+            inputmode="numeric"
+            maxlength="10"
+            formControlName="vergiKimlikNo" />
+        </div>
+
+        <div class="field">
+          <label>T.C. Kimlik No</label>
+          <input
+            inputmode="numeric"
+            maxlength="11"
+            formControlName="tcKimlikNo" />
+        </div>
+
+        <div class="field full-field">
+          <label>Ad Soyad / Ünvan *</label>
+          <input
+            maxlength="120"
+            formControlName="unvan" />
+        </div>
+
+        <div class="field">
+          <label>Vergi Kodu *</label>
           <select formControlName="vergiKoduId">
-            @for (x of vergiKodlari; track x.id) { <option [value]="x.id">{{x.kod}} — {{x.ad}}</option> }
+            <option value="">Seçiniz</option>
+            @for (x of vergiKodlari; track x.id) {
+              <option [value]="x.id">
+                {{ x.kod }} — {{ x.ad }}
+              </option>
+            }
           </select>
         </div>
+
         <div class="field">
-          <label>Ana Rapor Türü</label>
+          <label>Ana Rapor Türü *</label>
           <select formControlName="anaRaporTuruId">
-            @for (x of anaTurListesi; track x.id) { <option [value]="x.id">{{x.ad}}</option> }
+            <option value="">Seçiniz</option>
+            @for (x of anaTurListesi; track x.id) {
+              <option [value]="x.id">{{ x.ad }}</option>
+            }
           </select>
         </div>
+
         <div class="field">
-          <label>Rapor Türü</label>
+          <label>Rapor Türü *</label>
           <select formControlName="raporTuruId">
-            @for (x of raporTurleri; track x.id) { <option [value]="x.id">{{x.ad}}</option> }
+            <option value="">Seçiniz</option>
+            @for (x of guncellemeRaporTurleri; track x.id) {
+              <option [value]="x.id">{{x.ad}}</option>
+            }
           </select>
         </div>
-        <div class="field"><label>Düzenleme Tarihi *</label><input type="date" formControlName="duzenlemeTarihi" /></div>
-        <div class="field full-field"><label>Açıklama</label><textarea rows="3" maxlength="255" formControlName="aciklama"></textarea></div>
-        <div class="dialog-actions full-field">
-          <button class="button button-link" type="button" (click)="guncelleDialogAcik = false">Vazgeç</button>
-          <button class="button button-primary" type="submit" [disabled]="yukleniyor">{{yukleniyor ? 'Güncelleniyor…' : 'Güncelle'}}</button>
+
+        <div class="field">
+          <label>Düzenleme Tarihi *</label>
+          <input
+            type="date"
+            formControlName="duzenlemeTarihi" />
         </div>
+
+        <div class="field">
+          <label>Rapor Tarihi *</label>
+          <input
+            type="date"
+            formControlName="raporTarihi" />
+        </div>
+
+        <div class="field">
+          <label>Rapor Numarası *</label>
+          <input
+            maxlength="50"
+            formControlName="raporNumarasi" />
+        </div>
+
+        <div class="field full-field">
+          <label>Açıklama</label>
+          <textarea
+            rows="3"
+            maxlength="255"
+            formControlName="aciklama">
+      </textarea>
+        </div>
+
+        <div class="dialog-actions full-field">
+          <button
+            class="button button-link"
+            type="button"
+            (click)="guncelleDialogAcik = false">
+            Vazgeç
+          </button>
+
+          <button
+            class="button button-primary"
+            type="submit"
+            [disabled]="yukleniyor">
+            {{ yukleniyor ? 'Kaydediliyor…' : 'Kaydet' }}
+          </button>
+        </div>
+
       </form>
     </p-dialog>
 
-    <p-dialog header="Cevap Kaydı Oluştur" [(visible)]="cevapDialogAcik" [modal]="true" [style]="{ width: '560px' }">
-      <form [formGroup]="answerForm" (ngSubmit)="cevapKaydet()" class="create-form answer-form">
-        <div class="field"><label>Cevap Numarası *</label><input maxlength="20" formControlName="cevapNumarasi" /></div>
-        <div class="field"><label>Cevap Tarihi *</label><input type="date" formControlName="cevapTarihi" /></div>
-        <div class="field full-field"><label>Sonuç *</label><textarea rows="4" maxlength="255" formControlName="sonuc"></textarea></div>
-        <div class="dialog-actions full-field">
-          <button class="button button-link" type="button" (click)="cevapDialogAcik = false">Vazgeç</button>
-          <button class="button button-primary" type="submit" [disabled]="yukleniyor">{{yukleniyor ? 'Kaydediliyor…' : 'Cevap Kaydet'}}</button>
+    <
+    <p-dialog
+      header="Cevap Kaydı Oluştur"
+      [(visible)]="cevapDialogAcik"
+      [modal]="true"
+      [style]="{ width: '600px', maxWidth: '95vw' }">
+
+      @if (cevapRapor; as rapor) {
+        <dl class="detail-grid">
+          <div>
+            <dt>Rapor Kayıt No</dt>
+            <dd>{{ rapor.raporKayitNo }}</dd>
+          </div>
+
+          <div>
+            <dt>Ana Rapor Türü</dt>
+            <dd>{{ rapor.anaRaporTuruAdi }}</dd>
+          </div>
+
+          <div>
+            <dt>Rapor Türü</dt>
+            <dd>{{ rapor.raporTuruAdi }}</dd>
+          </div>
+
+          <div>
+            <dt>Rapor Tarihi</dt>
+            <dd>{{ rapor.raporTarihi | date:'dd.MM.yyyy' }}</dd>
+          </div>
+
+          <div>
+            <dt>Durum</dt>
+            <dd>{{ rapor.durum }}</dd>
+          </div>
+        </dl>
+      }
+
+      <form
+        [formGroup]="answerForm"
+        (ngSubmit)="cevapKaydet()"
+        class="create-form answer-form">
+
+        <div class="field">
+          <label for="cevapTarihi">Cevap Tarihi *</label>
+          <input
+            id="cevapTarihi"
+            type="date"
+            formControlName="cevapTarihi"
+            [min]="cevapRapor?.raporTarihi || ''"
+            [max]="cevapBugunTarihi" />
         </div>
+
+        <div class="field">
+          <label for="cevapNumarasi">Cevap Numarası *</label>
+          <input
+            id="cevapNumarasi"
+            formControlName="cevapNumarasi"
+            maxlength="20" />
+        </div>
+
+        <div class="field full-field">
+          <label for="sonuc">Sonuç *</label>
+          <textarea
+            id="sonuc"
+            formControlName="sonuc"
+            maxlength="255"
+            rows="4">
+      </textarea>
+        </div>
+
+        <div class="dialog-actions full-field">
+          <button
+            type="button"
+            class="button button-link"
+            (click)="cevapDialogAcik = false">
+            Vazgeç
+          </button>
+
+          <button
+            type="submit"
+            class="button button-primary"
+            [disabled]="yukleniyor">
+            {{ yukleniyor ? 'Kaydediliyor…' : 'Kaydet' }}
+          </button>
+        </div>
+
       </form>
+    </p-dialog>
+
+
+    <p-dialog
+      header="İptal Et"
+      [(visible)]="iptalDialogAcik"
+      [modal]="true"
+      [style]="{ width: '600px', maxWidth: '95vw' }">
+
+      @if (seciliKayit; as rapor) {
+        <dl class="detail-grid">
+          <div>
+            <dt>Rapor Kayıt No</dt>
+            <dd>{{ rapor.raporKayitNo }}</dd>
+          </div>
+
+          <div>
+            <dt>Ad Soyad / Ünvan</dt>
+            <dd>{{ rapor.unvan }}</dd>
+          </div>
+
+          <div>
+            <dt>Vergi Kimlik No</dt>
+            <dd>{{ rapor.vergiKimlikNo || '—' }}</dd>
+          </div>
+
+          <div>
+            <dt>T.C. Kimlik No</dt>
+            <dd>{{ rapor.tcKimlikNo || '—' }}</dd>
+          </div>
+
+          <div>
+            <dt>Ana Rapor Türü</dt>
+            <dd>{{ rapor.anaRaporTuruAdi }}</dd>
+          </div>
+
+          <div>
+            <dt>Rapor Türü</dt>
+            <dd>{{ rapor.raporTuruAdi }}</dd>
+          </div>
+
+          <div>
+            <dt>Rapor Tarihi</dt>
+            <dd>{{ rapor.raporTarihi | date:'dd.MM.yyyy' }}</dd>
+          </div>
+
+          <div>
+            <dt>Durum</dt>
+            <dd>{{ rapor.durum }}</dd>
+          </div>
+        </dl>
+
+        <div class="dialog-actions">
+          <button
+            type="button"
+            class="button button-link"
+            (click)="iptalDialogAcik = false">
+            Vazgeç
+          </button>
+
+          <button
+            type="button"
+            class="button button-primary"
+            [disabled]="yukleniyor"
+            (click)="iptalKaydet()">
+            Kaydet
+          </button>
+        </div>
+      }
     </p-dialog>
 
     <p-dialog header="Rapor Kayıt Detayı" [(visible)]="detayDialogAcik" [modal]="true" [style]="{ width: '800px' }">
