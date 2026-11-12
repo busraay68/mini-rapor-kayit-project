@@ -125,6 +125,12 @@ button:disabled { cursor: not-allowed; opacity: .52; }
   place-items: center;
   color: #586575;
 }
+.profil-foto {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
 
 @media (max-width: 720px) {
   .page-shell { width: calc(100% - 24px); margin: 12px auto; }
@@ -141,4 +147,20 @@ button:disabled { cursor: not-allowed; opacity: .52; }
   .login-page { grid-template-columns: 1fr; }
   .login-visual { display: none; }
   .login-panel { min-height: 100dvh; padding: 24px; }
+}
+
+.column-multiselect {
+  min-height: 38px;
+  font-size: 0.87rem;
+}
+
+.result-toolbar > .toolbar-actions {
+  margin-left: auto;
+}
+
+@media (min-width: 1100px) {
+  .result-toolbar,
+  .toolbar-actions {
+    flex-wrap: nowrap;
+  }
 }

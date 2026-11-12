@@ -35,8 +35,11 @@
   <main class="page-shell">
     <header class="top-bar">
       <div class="user-info">
-        <span>VD Kullanıcısı<br />{{ kullanici.kullaniciKodu }}</span>
-        <button type="button" class="toolbar-button" (click)="cikisYap()">Çıkış Yap</button>
+        <span>VD Kullanıcısı</span>
+        <img src="/profil.png" alt="Profil" class="profil-foto" />
+        <button type="button" class="toolbar-button" (click)="cikisYap()">
+          Çıkış Yap
+        </button>
       </div>
     </header>
 
@@ -105,7 +108,19 @@
       <h2 id="result-title" class="panel-title">Rapor Kayıt Defteri Bilgileri Listesi</h2>
 
       <div class="result-toolbar">
-        <button class="toolbar-button" type="button" (click)="configDialogAcik = true">Tabloya Sütun Ekle/Çıkar</button>
+        <p-multiselect
+          [options]="sutunlar.slice(1)"
+          [(ngModel)]="secilenSutunlar"
+          (ngModelChange)="sutunSecimiDegisti($event)"
+          [filter]="true"
+          placeholder="Tabloya Sütun Ekle/Çıkar"
+          selectedItemsLabel="{0} sütun seçili"
+          [maxSelectedLabels]="0"
+          appendTo="body"
+          styleClass="column-multiselect"
+          [style]="{ width: '205px' }">
+        </p-multiselect>
+
         <div class="toolbar-actions">
           <button class="toolbar-button" type="button" (click)="yeniKayit()">Yeni Kayıt</button>
           <button class="toolbar-button" type="button" [disabled]="!tahakkukaUygun || yukleniyor" (click)="tahakkukKes()">Tahakkuk Kes</button>

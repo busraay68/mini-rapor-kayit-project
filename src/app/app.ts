@@ -26,6 +26,7 @@ import { SelectModule } from 'primeng/select';
 import { DatePickerModule } from 'primeng/datepicker';
 import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
+import { MultiSelectModule } from 'primeng/multiselect';
 
 @Component({
   selector: 'app-root',
@@ -44,6 +45,7 @@ import { TextareaModule } from 'primeng/textarea';
     DatePickerModule,
     InputTextModule,
     TextareaModule,
+    MultiSelectModule,
   ],
   providers: [ConfirmationService, MessageService],
   templateUrl: './app.html',
@@ -147,6 +149,15 @@ export class AppComponent implements OnInit {
   size = 10;
 
   gorunenSutunlar = new Set(this.sutunlar);
+
+  secilenSutunlar: string[] = this.sutunlar.slice(1);
+
+  sutunSecimiDegisti(secilenler: string[]): void {
+    this.gorunenSutunlar = new Set(['Seç', ...secilenler]);
+
+    this.cdr.markForCheck();
+  }
+
   goruntulemeKaydi: RaporKaydi | null = null;
   bugun = new Date();
   bugunTarih = this.bugununTarihi();
@@ -179,9 +190,11 @@ export class AppComponent implements OnInit {
   }
 
   get tahakkukaUygun(): boolean {
-    return !!this.seciliKayit &&
+    return (
+      !!this.seciliKayit &&
       ['KAYITLI', 'CEVAPLANDI'].includes(this.seciliKayit.durum) &&
-      !this.seciliKayit.tahakkukFisNo;
+      !this.seciliKayit.tahakkukFisNo
+    );
   }
 
   get iptaleUygun(): boolean {
@@ -261,27 +274,26 @@ export class AppComponent implements OnInit {
           debounceTime(400),
           switchMap((alan) => {
             const numara = form.controls[alan].value.trim();
-            const gecerli = alan === 'vergiKimlikNo'
-              ? /^\d{10}$/.test(numara)
-              : /^\d{11}$/.test(numara);
+            const gecerli =
+              alan === 'vergiKimlikNo' ? /^\d{10}$/.test(numara) : /^\d{11}$/.test(numara);
 
             if (!gecerli) {
               return of({ alan, kimlik: null });
             }
 
-            const kriter = alan === 'vergiKimlikNo'
-              ? { vergiKimlikNo: numara }
-              : { tcKimlikNo: numara };
+            const kriter =
+              alan === 'vergiKimlikNo' ? { vergiKimlikNo: numara } : { tcKimlikNo: numara };
 
             return this.api.kimlikBul(kriter).pipe(
               map((kimlik) => ({ alan, kimlik })),
               catchError((error: HttpErrorResponse) => {
                 if (error.status !== 404) {
-                  const mesaj = error.status === 0
-                    ? 'Backend bağlantısı veya CORS hatası.'
-                    : error.status === 400
-                      ? 'Kimlik numarası geçersiz.'
-                      : `Kimlik sorgusu başarısız. HTTP: ${error.status}`;
+                  const mesaj =
+                    error.status === 0
+                      ? 'Backend bağlantısı veya CORS hatası.'
+                      : error.status === 400
+                        ? 'Kimlik numarası geçersiz.'
+                        : `Kimlik sorgusu başarısız. HTTP: ${error.status}`;
 
                   this.messageService.add({
                     severity: 'warn',
@@ -295,9 +307,8 @@ export class AppComponent implements OnInit {
           }),
         )
         .subscribe(({ alan, kimlik }) => {
-          const oncekiOtomatik = form === this.createForm
-            ? this.unvanOtomatik
-            : this.guncellemeUnvanOtomatik;
+          const oncekiOtomatik =
+            form === this.createForm ? this.unvanOtomatik : this.guncellemeUnvanOtomatik;
           const otomatik = !!kimlik?.unvan;
 
           if (otomatik && kimlik) {
@@ -308,7 +319,9 @@ export class AppComponent implements OnInit {
             }
 
             if (alan === 'tcKimlikNo' && kimlik.vergiKimlikNo !== undefined) {
-              form.controls.vergiKimlikNo.setValue(kimlik.vergiKimlikNo ?? '', { emitEvent: false });
+              form.controls.vergiKimlikNo.setValue(kimlik.vergiKimlikNo ?? '', {
+                emitEvent: false,
+              });
             }
           } else if (oncekiOtomatik) {
             form.controls.unvan.setValue('', { emitEvent: false });
@@ -978,9 +991,9 @@ export class AppComponent implements OnInit {
     const gun = Number(eslesme[3]);
     const kontrol = new Date(yil, ay - 1, gun);
 
-    return kontrol.getFullYear() === yil
-      && kontrol.getMonth() === ay - 1
-      && kontrol.getDate() === gun;
+    return (
+      kontrol.getFullYear() === yil && kontrol.getMonth() === ay - 1 && kontrol.getDate() === gun
+    );
   }
 
   private bugununTarihi(): string {
