@@ -7,6 +7,7 @@ import org.example.miniraporkayit.dto.request.GuncelleRaporKayitRequestDto;
 import org.example.miniraporkayit.dto.request.RaporKayitRequestDto;
 import org.example.miniraporkayit.dto.request.RaporSorguRequestDto;
 import org.example.miniraporkayit.dto.response.CevapKayitResponseDto;
+import org.example.miniraporkayit.dto.response.KimlikResponseDto;
 import org.example.miniraporkayit.dto.response.RaporKayitResponseDto;
 import org.example.miniraporkayit.dto.response.RaporSorguResponseDto;
 import org.example.miniraporkayit.dto.response.TahakkukResponseDto;
@@ -41,6 +42,16 @@ public class RaporKayitService {
 
     @Transactional(readOnly = true)
     public Page<RaporSorguResponseDto> raporlariSorgula(RaporSorguRequestDto request, Pageable pageable) {
+        LocalDate bugun = LocalDate.now();
+
+        if ((request.getDuzenlemeTarihiBaslangic() != null
+                && request.getDuzenlemeTarihiBaslangic().isAfter(bugun))
+                || (request.getDuzenlemeTarihiBitis() != null
+                && request.getDuzenlemeTarihiBitis().isAfter(bugun))) {
+            throw new BusinessRuleException(
+                    "Gelecek tarihli raporlar sorgulanamaz."
+            );
+        }
         if (request.getDuzenlemeTarihiBaslangic() != null
                 && request.getDuzenlemeTarihiBitis() != null
                 && request.getDuzenlemeTarihiBaslangic().isAfter(request.getDuzenlemeTarihiBitis())) {
@@ -90,13 +101,14 @@ public class RaporKayitService {
         raporKayit.setAnaRaporTuruId(anaRaporTuru);
         raporKayit.setRaporTuruId(raporTuru);
         raporKayit.setVergiKoduId(vergiKodu);
-        raporKayit.setUnvan(
-                kimlikService.unvanBelirle(
-                        request.getVergiKimlikNo(),
-                        request.getTcKimlikNo(),
-                        request.getUnvan()
-                )
+        KimlikResponseDto kimlik = kimlikService.kimlikBelirle(
+                request.getVergiKimlikNo(),
+                request.getTcKimlikNo(),
+                request.getUnvan()
         );
+        raporKayit.setVergiKimlikNo(kimlik.getVergiKimlikNo());
+        raporKayit.setTcKimlikNo(kimlik.getTcKimlikNo());
+        raporKayit.setUnvan(kimlik.getUnvan());
         raporKayit.setKullaniciId(kullanici);
         raporKayit.setRaporKayitNo(raporKayitNoOlustur());
         raporKayit.setDurum(DurumEnum.KAYITLI);
@@ -137,7 +149,7 @@ public class RaporKayitService {
 
         raporTuruService.uyumlulukDogrula(raporTuru, anaRaporTuru);
 
-        String unvan = kimlikService.unvanGuncelle(
+        KimlikResponseDto kimlik = kimlikService.kimlikGuncelle(
                 request.getVergiKimlikNo(),
                 request.getTcKimlikNo(),
                 request.getUnvan()
@@ -148,7 +160,9 @@ public class RaporKayitService {
         raporKayit.setAnaRaporTuruId(anaRaporTuru);
         raporKayit.setRaporTuruId(raporTuru);
         raporKayit.setVergiKoduId(vergiKodu);
-        raporKayit.setUnvan(unvan);
+        raporKayit.setVergiKimlikNo(kimlik.getVergiKimlikNo());
+        raporKayit.setTcKimlikNo(kimlik.getTcKimlikNo());
+        raporKayit.setUnvan(kimlik.getUnvan());
 
         return raporKayitMapper.toKayitResponse(
                 raporKayitRepository.save(raporKayit)

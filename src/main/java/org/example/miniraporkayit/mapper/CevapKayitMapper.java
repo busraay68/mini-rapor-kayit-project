@@ -7,12 +7,8 @@ import org.example.miniraporkayit.entity.RaporKayitEntity;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-import java.util.List;
 @Mapper(componentModel = "spring")
 public interface CevapKayitMapper {
-    @Mapping(target = "id", ignore = true)
-    @Mapping(source = "raporKayitId", target = "raporKayitId.id")
-    CevapKayitEntity toCevapKayitEntity(CevapKayitRequestDto request);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(source = "raporKayit", target = "raporKayitId")
@@ -21,5 +17,4 @@ public interface CevapKayitMapper {
 
     CevapKayitResponseDto toCevapKayitResponse(CevapKayitEntity entity);
 
-    List<CevapKayitResponseDto> toCevapKayitResponseList(List<CevapKayitEntity> entities);
 }

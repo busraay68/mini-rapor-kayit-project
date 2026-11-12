@@ -1,4 +1,3 @@
-
 package org.example.miniraporkayit.service;
 
 import lombok.RequiredArgsConstructor;
@@ -13,7 +12,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Optional;
-import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -29,52 +27,85 @@ public class KimlikService {
                 request.getTcKimlikNo()
         ).orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.NOT_FOUND,
-                "Kimlik numarasına ait ünvan bulunamadı."
+                "Kimlik numarasına ait kayıt bulunamadı."
         ));
 
+        vknZorunlulugunuDogrula(kimlik.getVergiKimlikNo(), kimlik.getTcKimlikNo());
         return kimlikMapper.toResponseDto(kimlik);
     }
 
     @Transactional
-    public String unvanBelirle(String vkn, String tckn, String unvan) {
+    public KimlikResponseDto kimlikBelirle(String vkn, String tckn, String unvan) {
+        KimlikEntity kimlik = kimlikHazirla(vkn, tckn, unvan);
+        return kimlikMapper.toResponseDto(kimlikRepository.save(kimlik));
+    }
 
-        Optional<KimlikEntity> mevcutKimlik = kimlikAra(vkn, tckn);
-
-        if (mevcutKimlik.isPresent()) {
-            return mevcutKimlik.get().getUnvan();
-        }
-
+    @Transactional
+    public KimlikResponseDto kimlikGuncelle(String vkn, String tckn, String unvan) {
         if (!dolu(unvan)) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Yeni kimlik için ünvan girilmelidir."
-            );
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ünvan zorunludur.");
         }
 
-        KimlikEntity yeniKimlik = KimlikEntity.builder()
-                .vergiKimlikNo(dolu(vkn) ? vkn : null)
-                .tcKimlikNo(dolu(tckn) ? tckn : null)
-                .unvan(unvan.trim())
-                .build();
+        KimlikEntity kimlik = kimlikHazirla(vkn, tckn, unvan);
+        kimlik.setUnvan(unvan.trim());
 
-        return kimlikRepository.save(yeniKimlik).getUnvan();
+        return kimlikMapper.toResponseDto(kimlikRepository.save(kimlik));
+    }
+
+    @Transactional
+    public String unvanBelirle(String vkn, String tckn, String unvan) {
+        return kimlikBelirle(vkn, tckn, unvan).getUnvan();
+    }
+
+    @Transactional
+    public String unvanGuncelle(String vkn, String tckn, String unvan) {
+        return kimlikGuncelle(vkn, tckn, unvan).getUnvan();
+    }
+
+    private KimlikEntity kimlikHazirla(String vkn, String tckn, String unvan) {
+        String temizVkn = temizle(vkn);
+        String temizTckn = temizle(tckn);
+
+        KimlikEntity kimlik = kimlikAra(temizVkn, temizTckn)
+                .orElseGet(() -> {
+                    if (!dolu(unvan)) {
+                        throw new ResponseStatusException(
+                                HttpStatus.BAD_REQUEST,
+                                "Yeni kimlik için ünvan girilmelidir."
+                        );
+                    }
+                    return KimlikEntity.builder()
+                            .unvan(unvan.trim())
+                            .build();
+                });
+
+        if (!dolu(kimlik.getVergiKimlikNo())) {
+            kimlik.setVergiKimlikNo(temizVkn);
+        }
+
+        if (!dolu(kimlik.getTcKimlikNo())) {
+            kimlik.setTcKimlikNo(temizTckn);
+        }
+
+        vknZorunlulugunuDogrula(kimlik.getVergiKimlikNo(), kimlik.getTcKimlikNo());
+        return kimlik;
     }
 
     private Optional<KimlikEntity> kimlikAra(String vkn, String tckn) {
+        String temizVkn = temizle(vkn);
+        String temizTckn = temizle(tckn);
 
-        if (!dolu(vkn) && !dolu(tckn)) {
+        if (!dolu(temizVkn) && !dolu(temizTckn)) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "VKN veya TCKN girilmelidir."
-            );
+                    HttpStatus.BAD_REQUEST, "VKN veya TCKN girilmelidir.");
         }
 
-        Optional<KimlikEntity> vknKaydi = dolu(vkn)
-                ? kimlikRepository.findByVergiKimlikNo(vkn)
+        Optional<KimlikEntity> vknKaydi = dolu(temizVkn)
+                ? kimlikRepository.findByVergiKimlikNo(temizVkn)
                 : Optional.empty();
 
-        Optional<KimlikEntity> tcknKaydi = dolu(tckn)
-                ? kimlikRepository.findByTcKimlikNo(tckn)
+        Optional<KimlikEntity> tcknKaydi = dolu(temizTckn)
+                ? kimlikRepository.findByTcKimlikNo(temizTckn)
                 : Optional.empty();
 
         if (vknKaydi.isPresent() && tcknKaydi.isPresent()
@@ -88,16 +119,16 @@ public class KimlikService {
         Optional<KimlikEntity> kimlik = vknKaydi.or(() -> tcknKaydi);
 
         kimlik.ifPresent(kayit -> {
-            if (dolu(vkn) && dolu(kayit.getVergiKimlikNo())
-                    && !vkn.equals(kayit.getVergiKimlikNo())) {
+            if (dolu(temizVkn) && dolu(kayit.getVergiKimlikNo())
+                    && !temizVkn.equals(temizle(kayit.getVergiKimlikNo()))) {
                 throw new ResponseStatusException(
                         HttpStatus.CONFLICT,
                         "Mevcut kaydın VKN bilgisi farklı."
                 );
             }
 
-            if (dolu(tckn) && dolu(kayit.getTcKimlikNo())
-                    && !tckn.equals(kayit.getTcKimlikNo())) {
+            if (dolu(temizTckn) && dolu(kayit.getTcKimlikNo())
+                    && !temizTckn.equals(temizle(kayit.getTcKimlikNo()))) {
                 throw new ResponseStatusException(
                         HttpStatus.CONFLICT,
                         "Mevcut kaydın TCKN bilgisi farklı."
@@ -108,30 +139,17 @@ public class KimlikService {
         return kimlik;
     }
 
-    @Transactional
-    public String unvanGuncelle(String vkn, String tckn, String unvan) {
-
-        if (!dolu(unvan)) {
+    private void vknZorunlulugunuDogrula(String vkn, String tckn) {
+        if (dolu(tckn) && !dolu(vkn)) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Ünvan zorunludur."
+                    "TCKN bulunan kayıtlarda VKN de bulunmalıdır."
             );
         }
+    }
 
-        KimlikEntity kimlik = kimlikAra(vkn, tckn)
-                .orElseGet(() -> KimlikEntity.builder().build());
-
-        if (dolu(vkn)) {
-            kimlik.setVergiKimlikNo(vkn);
-        }
-
-        if (dolu(tckn)) {
-            kimlik.setTcKimlikNo(tckn);
-        }
-
-        kimlik.setUnvan(unvan.trim());
-
-        return kimlikRepository.save(kimlik).getUnvan();
+    private String temizle(String deger) {
+        return dolu(deger) ? deger.trim() : null;
     }
 
     private boolean dolu(String deger) {

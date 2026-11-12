@@ -9,9 +9,9 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-
 public class KimlikResponseDto {
 
-    String unvan;
-
+    private String vergiKimlikNo;
+    private String tcKimlikNo;
+    private String unvan;
 }

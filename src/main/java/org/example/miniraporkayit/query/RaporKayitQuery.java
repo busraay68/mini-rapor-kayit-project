@@ -41,7 +41,7 @@ public class RaporKayitQuery {
     private BooleanExpression raporKayitNo(String value) {
         return value == null || value.isBlank()
                 ? null
-                : raporKayit.raporKayitNo.equalsIgnoreCase(value);
+                : raporKayit.raporKayitNo.eq(value);
     }
 
     private BooleanExpression vergiKimlikNo(String value) {

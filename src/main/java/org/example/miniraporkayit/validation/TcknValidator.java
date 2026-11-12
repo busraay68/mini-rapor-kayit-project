@@ -12,7 +12,6 @@ public class TcknValidator implements ConstraintValidator<ValidTckn, String> {
             return true;
         }
 
-        // 2. Format kontrolü (Sizin yazdığınız kısım - Sadece regex kontrolü kaldı)
         if (!tckn.matches("[1-9][0-9]{10}")) {
             return false;
         }

@@ -10,13 +10,11 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-
 public class LoginRequestDto {
 
-    @NotBlank(message = "Kullanıcı kodu veya TCKN boş olamaz")
-    private String kullaniciKoduOrTc;
+    @NotBlank(message = "Kullanıcı kodu boş olamaz")
+    private String kullaniciKodu;
 
     @NotBlank(message = "Şifre boş olamaz")
     private String sifre;
-
 }

@@ -26,7 +26,7 @@ public class OturumController {
                                   HttpServletRequest servletRequest) {
         LoginResponseDto kullanici = kullaniciService.girisYap(request);
         HttpSession oturum = servletRequest.getSession(true);
-        servletRequest.changeSessionId(); // Eski session kimliğini yeniden kullanma.
+        servletRequest.changeSessionId();
         oturum.setAttribute("kullaniciId", kullanici.getId());
         return kullanici;
     }
