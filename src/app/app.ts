@@ -56,7 +56,7 @@ export class AppComponent implements OnInit {
   private readonly messageService = inject(MessageService);
 
   readonly loginForm = this.formBuilder.nonNullable.group({
-    kullaniciKoduOrTc: ['', Validators.required],
+    kullaniciKodu: ['', Validators.required],
     sifre: ['', Validators.required],
   });
 
@@ -149,6 +149,7 @@ export class AppComponent implements OnInit {
   gorunenSutunlar = new Set(this.sutunlar);
   goruntulemeKaydi: RaporKaydi | null = null;
   bugun = new Date();
+  bugunTarih = this.bugununTarihi();
 
   unvanOtomatik = false;
   guncellemeUnvanOtomatik = false;
@@ -202,6 +203,22 @@ export class AppComponent implements OnInit {
       },
     });
 
+    this.createForm.controls.anaRaporTuruId.valueChanges
+      .pipe(
+        switchMap((id) => {
+          this.raporTurleri = [];
+          this.createForm.controls.raporTuruId.setValue('', { emitEvent: false });
+          return id ? this.api.raporTurleri(id) : of([] as Referans[]);
+        }),
+      )
+      .subscribe({
+        next: (turler) => {
+          this.raporTurleri = turler;
+          this.cdr.markForCheck();
+        },
+        error: (error) => this.apiHata(error),
+      });
+
     this.updateForm.controls.anaRaporTuruId.valueChanges
       .pipe(
         switchMap((id) => {
@@ -242,52 +259,60 @@ export class AppComponent implements OnInit {
       )
         .pipe(
           debounceTime(400),
-
           switchMap((alan) => {
             const numara = form.controls[alan].value.trim();
-
-            const gecerli =
-              alan === 'vergiKimlikNo' ? /^\d{10}$/.test(numara) : /^\d{11}$/.test(numara);
+            const gecerli = alan === 'vergiKimlikNo'
+              ? /^\d{10}$/.test(numara)
+              : /^\d{11}$/.test(numara);
 
             if (!gecerli) {
-              return of(null);
+              return of({ alan, kimlik: null });
             }
 
-            const kriter =
-              alan === 'vergiKimlikNo' ? { vergiKimlikNo: numara } : { tcKimlikNo: numara };
+            const kriter = alan === 'vergiKimlikNo'
+              ? { vergiKimlikNo: numara }
+              : { tcKimlikNo: numara };
 
             return this.api.kimlikBul(kriter).pipe(
+              map((kimlik) => ({ alan, kimlik })),
               catchError((error: HttpErrorResponse) => {
-                console.error('Kimlik sorgulama hatası:', error);
+                if (error.status !== 404) {
+                  const mesaj = error.status === 0
+                    ? 'Backend bağlantısı veya CORS hatası.'
+                    : error.status === 400
+                      ? 'Kimlik numarası geçersiz.'
+                      : `Kimlik sorgusu başarısız. HTTP: ${error.status}`;
 
-                let mesaj = 'Ünvan sorgulanamadı.';
-
-                if (error.status === 0) {
-                  mesaj = 'Backend bağlantısı veya CORS hatası.';
-                } else if (error.status === 404) {
-                  return of(null);
-                } else if (error.status === 400) {
-                  mesaj = 'Kimlik numarası geçersiz.';
-                } else {
-                  mesaj = `Kimlik sorgusu başarısız. HTTP: ${error.status}`;
+                  this.messageService.add({
+                    severity: 'warn',
+                    summary: 'Kimlik Sorgulama',
+                    detail: mesaj,
+                  });
                 }
-
-                this.messageService.add({
-                  severity: 'warn',
-                  summary: 'Ünvan Sorgulama',
-                  detail: mesaj,
-                });
-
-                this.cdr.markForCheck();
-                return of(null);
+                return of({ alan, kimlik: null });
               }),
             );
           }),
         )
-        .subscribe((kimlik) => {
+        .subscribe(({ alan, kimlik }) => {
+          const oncekiOtomatik = form === this.createForm
+            ? this.unvanOtomatik
+            : this.guncellemeUnvanOtomatik;
           const otomatik = !!kimlik?.unvan;
 
-          form.controls.unvan.setValue(kimlik?.unvan || '');
+          if (otomatik && kimlik) {
+            form.controls.unvan.setValue(kimlik.unvan, { emitEvent: false });
+
+            if (alan === 'vergiKimlikNo' && kimlik.tcKimlikNo !== undefined) {
+              form.controls.tcKimlikNo.setValue(kimlik.tcKimlikNo ?? '', { emitEvent: false });
+            }
+
+            if (alan === 'tcKimlikNo' && kimlik.vergiKimlikNo !== undefined) {
+              form.controls.vergiKimlikNo.setValue(kimlik.vergiKimlikNo ?? '', { emitEvent: false });
+            }
+          } else if (oncekiOtomatik) {
+            form.controls.unvan.setValue('', { emitEvent: false });
+          }
 
           if (form === this.createForm) {
             this.unvanOtomatik = otomatik;
@@ -340,7 +365,7 @@ export class AppComponent implements OnInit {
         this.girisYukleniyor = false;
         this.hataGoster(
           error.status === 401
-            ? 'Kullanıcı kodu / TCKN veya şifre hatalı.'
+            ? 'Kullanıcı kodu veya şifre hatalı.'
             : `Giriş başarısız. HTTP: ${error.status}`,
         );
         this.cdr.markForCheck();
@@ -365,6 +390,8 @@ export class AppComponent implements OnInit {
   }
 
   sorgula(page = 0): void {
+    this.bugun = new Date();
+    this.bugunTarih = this.bugununTarihi();
     const f = this.queryForm.getRawValue();
 
     if (f.vergiKimlikNo && !/^\d{10}$/.test(f.vergiKimlikNo)) {
@@ -374,6 +401,18 @@ export class AppComponent implements OnInit {
 
     if (f.tcKimlikNo && !/^\d{11}$/.test(f.tcKimlikNo)) {
       this.hataGoster('T.C. Kimlik No 11 haneli olmalıdır.');
+      return;
+    }
+
+    const tarihler = [f.baslangicTarihi, f.bitisTarihi].filter((tarih): tarih is string => !!tarih);
+
+    if (tarihler.some((tarih) => !this.tarihGecerliMi(tarih))) {
+      this.hataGoster('Lütfen geçerli bir tarih giriniz.');
+      return;
+    }
+
+    if (tarihler.some((tarih) => tarih > this.bugunTarih)) {
+      this.hataGoster('Gelecek tarihli raporlar sorgulanamaz.');
       return;
     }
 
@@ -446,6 +485,7 @@ export class AppComponent implements OnInit {
 
   yeniKayit(): void {
     this.bugun = new Date();
+    this.bugunTarih = this.bugununTarihi();
     this.unvanOtomatik = false;
     this.createForm.reset({
       vergiKimlikNo: '',
@@ -465,14 +505,19 @@ export class AppComponent implements OnInit {
   kaydet(): void {
     const form = this.createForm.getRawValue();
 
-    if (!form.vergiKimlikNo && !form.tcKimlikNo) {
-      this.hataGoster('VKN veya TCKN alanlarından en az biri doldurulmalıdır.');
+    if (!form.vergiKimlikNo) {
+      this.hataGoster('Vergi Kimlik No zorunludur. TCKN girildiyse ilgili VKN de bulunmalıdır.');
       return;
     }
 
     if (this.createForm.invalid) {
       this.createForm.markAllAsTouched();
       this.hataGoster('Lütfen zorunlu alanları ve kimlik numaralarını kontrol edin.');
+      return;
+    }
+
+    if (!this.tarihGecerliMi(form.duzenlemeTarihi) || !this.tarihGecerliMi(form.raporTarihi)) {
+      this.hataGoster('Düzenleme ve rapor tarihleri geçerli olmalıdır.');
       return;
     }
 
@@ -664,13 +709,18 @@ export class AppComponent implements OnInit {
 
     const form = this.updateForm.getRawValue();
 
-    if (!form.vergiKimlikNo && !form.tcKimlikNo) {
-      this.hataGoster('VKN veya TCKN girilmelidir.');
+    if (!form.vergiKimlikNo) {
+      this.hataGoster('Vergi Kimlik No zorunludur. TCKN girildiyse ilgili VKN de bulunmalıdır.');
       return;
     }
 
     if (!form.unvan.trim()) {
       this.hataGoster('Ünvan boş olamaz.');
+      return;
+    }
+
+    if (!this.tarihGecerliMi(form.duzenlemeTarihi) || !this.tarihGecerliMi(form.raporTarihi)) {
+      this.hataGoster('Düzenleme ve rapor tarihleri geçerli olmalıdır.');
       return;
     }
 
@@ -917,6 +967,20 @@ export class AppComponent implements OnInit {
     }
 
     this.hataGoster(mesaj || `İşlem başarısız. HTTP hata kodu: ${error.status}`);
+  }
+
+  private tarihGecerliMi(tarih: string): boolean {
+    const eslesme = /^(\d{4})-(\d{2})-(\d{2})$/.exec(tarih);
+    if (!eslesme) return false;
+
+    const yil = Number(eslesme[1]);
+    const ay = Number(eslesme[2]);
+    const gun = Number(eslesme[3]);
+    const kontrol = new Date(yil, ay - 1, gun);
+
+    return kontrol.getFullYear() === yil
+      && kontrol.getMonth() === ay - 1
+      && kontrol.getDate() === gun;
   }
 
   private bugununTarihi(): string {

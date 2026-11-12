@@ -10,11 +10,11 @@
     <div class="login-panel">
       <form [formGroup]="loginForm" (ngSubmit)="girisYap()" class="login-form">
         <div class="field">
-          <label for="loginKimlik">T.C. Kimlik No / Kullanıcı Kodu</label>
+          <label for="loginKimlik">Kullanıcı Kodu</label>
           <input pInputText id="loginKimlik" class="w-full"
-                 formControlName="kullaniciKoduOrTc"
+                 formControlName="kullaniciKodu"
                  autocomplete="username"
-                 placeholder="T.C. Kimlik No / Kullanıcı Kodu yazınız" />
+                 placeholder="Kullanıcı kodunuzu yazınız" />
         </div>
         <div class="field">
           <label for="loginSifre">Şifre</label>
@@ -59,9 +59,9 @@
         <div class="field col-12 md:col-6 xl:col-4">
           <label>Düzenleme Tarih Aralığı</label>
           <div class="flex gap-2">
-            <input aria-label="Başlangıç tarihi" type="date" formControlName="baslangicTarihi" class="flex-1" />
+            <input aria-label="Başlangıç tarihi" type="date" formControlName="baslangicTarihi" [max]="bugunTarih" class="flex-1" />
             <span class="flex align-items-center">-</span>
-            <input aria-label="Bitiş tarihi" type="date" formControlName="bitisTarihi" class="flex-1" />
+            <input aria-label="Bitiş tarihi" type="date" formControlName="bitisTarihi" [max]="bugunTarih" class="flex-1" />
           </div>
         </div>
 
@@ -306,7 +306,6 @@
             dataType="string"
             dateFormat="yy-mm-dd"
             [showIcon]="true"
-            [readonlyInput]="true"
             [maxDate]="bugun"
             appendTo="body"
             styleClass="w-full">
@@ -321,7 +320,6 @@
             dataType="string"
             dateFormat="yy-mm-dd"
             [showIcon]="true"
-            [readonlyInput]="true"
             [maxDate]="bugun"
             appendTo="body"
             styleClass="w-full">
@@ -448,6 +446,7 @@
           <label>Düzenleme Tarihi *</label>
           <input
             type="date"
+            [max]="bugunTarih"
             formControlName="duzenlemeTarihi" />
         </div>
 
@@ -455,6 +454,7 @@
           <label>Rapor Tarihi *</label>
           <input
             type="date"
+            [max]="bugunTarih"
             formControlName="raporTarihi" />
         </div>
 
@@ -493,7 +493,6 @@
       </form>
     </p-dialog>
 
-    <
     <p-dialog
       header="Cevap Kaydı Oluştur"
       [(visible)]="cevapDialogAcik"

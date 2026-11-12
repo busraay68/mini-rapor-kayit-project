@@ -82,6 +82,8 @@ export interface TahakkukSonucu {
 }
 export interface KimlikBilgisi {
   unvan: string;
+  vergiKimlikNo?: string | null;
+  tcKimlikNo?: string | null;
 }
 export interface GirisYanit {
   id: string;
@@ -93,7 +95,7 @@ export class RaporKayitApiService {
   private readonly http = inject(HttpClient);
   private readonly api = 'http://localhost:8080/api';
 
-  giris(request: { kullaniciKoduOrTc: string; sifre: string }): Observable<GirisYanit> {
+  giris(request: { kullaniciKodu: string; sifre: string }): Observable<GirisYanit> {
     return this.http.post<GirisYanit>(`${this.api}/oturum/giris`, request);
   }
 
