@@ -1,0 +1,32 @@
+<section class="login-page">
+  <div class="login-visual" aria-hidden="true"></div>
+  <div class="login-panel">
+    <form [formGroup]="loginForm" (ngSubmit)="girisYap()" class="login-form">
+      <div class="field">
+        <label for="loginKimlik">Kullanıcı Kodu</label>
+        <input pInputText id="loginKimlik" class="w-full"
+               formControlName="kullaniciKodu"
+               autocomplete="username"
+               placeholder="Kullanıcı kodunuzu yazınız" />
+        @if (loginForm.controls.kullaniciKodu.touched && loginForm.controls.kullaniciKodu.invalid) {
+          <small class="text-red-500">Kullanıcı kodu zorunludur.</small>
+        }
+      </div>
+      <div class="field">
+        <label for="loginSifre">Şifre</label>
+        <input pInputText id="loginSifre" type="password" class="w-full"
+               formControlName="sifre"
+               autocomplete="current-password"
+               placeholder="Şifrenizi yazınız" />
+        @if (loginForm.controls.sifre.touched && loginForm.controls.sifre.invalid) {
+          <small class="text-red-500">Şifre zorunludur.</small>
+        }
+        <small class="login-hint"></small>
+      </div>
+      <p-button type="submit" label="Giriş Yap"
+                [loading]="girisYukleniyor"
+                [disabled]="loginForm.invalid || girisYukleniyor"
+                styleClass="login-submit w-full"></p-button>
+    </form>
+  </div>
+</section>

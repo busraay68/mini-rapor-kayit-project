@@ -100,7 +100,7 @@ export class RaporKayitApiService {
   }
 
   oturum(): Observable<GirisYanit> {
-    return this.http.get<GirisYanit>(`${this.api}/oturum/ben`);
+    return this.http.get<GirisYanit>(`${this.api}/oturum/aktif-kullanici`);
   }
 
   cikis(): Observable<void> {
@@ -113,8 +113,8 @@ export class RaporKayitApiService {
       .set('size', size)
       .set('sort', 'duzenlemeTarihi,desc');
     Object.entries(kriter).forEach(([alan, deger]) => {
-      if (deger !== null && deger !== undefined && String(deger).trim() !== '') {
-        params = params.set(alan, String(deger).trim());
+      if (deger !== null && deger !== undefined && String(deger) !== '') {
+        params = params.set(alan, String(deger));
       }
     });
     return this.http.get<Sayfa<RaporKaydi>>(`${this.api}/raporlar/sorgula`, { params });
@@ -148,7 +148,7 @@ export class RaporKayitApiService {
     let params = new HttpParams();
     if (kriter.vergiKimlikNo) params = params.set('vergiKimlikNo', kriter.vergiKimlikNo);
     if (kriter.tcKimlikNo) params = params.set('tcKimlikNo', kriter.tcKimlikNo);
-    // Backend ApiConstants.KIMLIK = '/kimlik' (tekil).
+
     return this.http.get<KimlikBilgisi>(`${this.api}/kimlik/sorgula`, { params });
   }
 
