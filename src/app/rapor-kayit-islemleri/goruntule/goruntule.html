@@ -1,0 +1,25 @@
+<section class="panel form-page">
+  <h1 class="panel-title">Rapor Kayıt Detayı</h1>
+  @if (kayit; as rapor) {
+    <dl class="detail-grid">
+      @for (alan of alanlar; track alan.alan) {
+        <div [class.detail-wide]="alan.genis">
+          <dt>{{ alan.baslik }}</dt><dd>{{ detayDegeri(rapor, alan.alan) }}</dd>
+        </div>
+      }
+    </dl>
+    @if (rapor.cevapKayit; as cevap) {
+      <section class="answer-detail">
+        <h3>Cevap Kaydı</h3>
+        <dl class="detail-grid">
+          <div><dt>Cevap Numarası</dt><dd>{{ cevap.cevapNumarasi }}</dd></div>
+          <div><dt>Cevap Tarihi</dt><dd>{{ cevap.cevapTarihi | date:'dd.MM.yyyy' }}</dd></div>
+          <div class="detail-wide"><dt>Sonuç</dt><dd>{{ cevap.sonuc }}</dd></div>
+        </dl>
+      </section>
+    }
+  } @else { <p class="query-form">Rapor yükleniyor…</p> }
+  <div class="dialog-actions form-alt-actions">
+    <a class="toolbar-button" routerLink="/rapor-kayit-islemleri/sorgula">Geri Dön</a>
+  </div>
+</section>

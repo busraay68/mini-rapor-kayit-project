@@ -1,0 +1,20 @@
+<section class="panel form-page">
+  <h1 class="panel-title">Rapor Kaydını Güncelle</h1>
+  @if (kayit) {
+    <div class="field form-record-number">
+      <label>Rapor Kayıt No</label>
+      <input [value]="kayit.raporKayitNo" readonly />
+    </div>
+    <form (submit)="$event.preventDefault(); guncelle()">
+      <app-rapor-form [kayit]="kayit" />
+      <div class="dialog-actions form-alt-actions">
+        <button class="button button-link" type="button" (click)="vazgec()">Vazgeç</button>
+        <button class="button button-primary" type="submit" [disabled]="yukleniyor">
+          {{ yukleniyor ? 'Kaydediliyor…' : 'Kaydet' }}
+        </button>
+      </div>
+    </form>
+  } @else {
+    <p class="query-form">Rapor yükleniyor…</p>
+  }
+</section>

@@ -1,0 +1,8 @@
+<div class="toolbar-actions">
+  <button class="toolbar-button" type="button" (click)="islem.emit('ekle')">Yeni Kayıt</button>
+  <button class="toolbar-button" type="button" [disabled]="!tahakkukUygun || yukleniyor()" (click)="islem.emit('tahakkuk')">Tahakkuk Kes</button>
+  <button class="toolbar-button" type="button" [disabled]="!cevapUygun || yukleniyor()" (click)="islem.emit('cevap')">Cevap Kaydı</button>
+  <button class="toolbar-button" type="button" [disabled]="!kayitli || yukleniyor()" (click)="islem.emit('guncelle')">Güncelle</button>
+  <button class="toolbar-button danger-action" type="button" [disabled]="!kayitli || yukleniyor()" (click)="islem.emit('iptal')">İptal Et</button>
+  <button class="toolbar-button" type="button" [disabled]="!kayit() || yukleniyor()" (click)="islem.emit('goruntule')">Görüntüle</button>
+</div>

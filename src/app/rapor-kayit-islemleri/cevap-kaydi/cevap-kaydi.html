@@ -1,0 +1,38 @@
+<section class="panel form-page">
+  <h1 class="panel-title">Cevap Kaydı Oluştur</h1>
+  @if (kayit; as rapor) {
+    <dl class="detail-grid">
+      <div><dt>Rapor Kayıt No</dt><dd>{{ rapor.raporKayitNo }}</dd></div>
+      <div><dt>Ana Rapor Türü</dt><dd>{{ rapor.anaRaporTuruAdi }}</dd></div>
+      <div><dt>Rapor Türü</dt><dd>{{ rapor.raporTuruAdi }}</dd></div>
+      <div><dt>Rapor Tarihi</dt><dd>{{ rapor.raporTarihi | date:'dd.MM.yyyy' }}</dd></div>
+      <div><dt>Durum</dt><dd>{{ durumEtiketleri[rapor.durum] }}</dd></div>
+    </dl>
+    <form [formGroup]="form" (ngSubmit)="kaydet()" class="create-form answer-form">
+      @for (alan of alanlar; track alan.ad) {
+        <div [class]="alan.ad === 'sonuc' ? 'field full-field' : 'field'">
+          <label [for]="alan.ad">{{ alan.etiket }} *</label>
+          @switch (alan.tur) {
+            @case ('tarih') {
+              <input type="date" [id]="alan.ad" [formControl]="form.controls[alan.ad]"
+                [min]="rapor.raporTarihi || ''" [max]="bugun" />
+            }
+            @case ('metin') {
+              <input [id]="alan.ad" [formControl]="form.controls[alan.ad]" maxlength="20" />
+            }
+            @case ('aciklama') {
+              <textarea [id]="alan.ad" [formControl]="form.controls[alan.ad]" maxlength="255" rows="4"></textarea>
+            }
+          }
+          @if (hata(alan.ad); as mesaj) { <small class="text-red-500">{{ mesaj }}</small> }
+        </div>
+      }
+      <div class="dialog-actions full-field">
+        <button class="button button-link" type="button" (click)="vazgec()">Vazgeç</button>
+        <button class="button button-primary" type="submit" [disabled]="yukleniyor">
+          {{ yukleniyor ? 'Kaydediliyor…' : 'Kaydet' }}
+        </button>
+      </div>
+    </form>
+  } @else { <p class="query-form">Rapor yükleniyor…</p> }
+</section>

@@ -1,0 +1,14 @@
+@if (oturumKontrolEdiliyor) {
+  <div class="login-loading">Oturum kontrol ediliyor…</div>
+} @else if (kullanici) {
+  <main class="page-shell">
+    <header class="top-bar">
+      <div class="user-info">
+        <span>Vergi Dairesi Kullanıcısı</span>
+        <img src="/profil.png" alt="Profil" class="profil-foto" />
+        <button class="toolbar-button" type="button" (click)="cikisYap()">Çıkış Yap</button>
+      </div>
+    </header>
+    <router-outlet />
+  </main>
+}
