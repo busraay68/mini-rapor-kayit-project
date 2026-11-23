@@ -2,6 +2,8 @@ import { ChangeDetectorRef, Component, OnInit, ViewChild, inject } from '@angula
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmationService, MessageService } from 'primeng/api';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
 import { RaporKaydi, RaporKayitApiService } from '../../rapor-kayit-api.service';
 import { basariMesaji, islemHatasi } from '../../shared/rapor-yardimcilari';
 import { RaporFormComponent } from '../rapor-form/rapor-form';
@@ -9,7 +11,7 @@ import { RaporFormComponent } from '../rapor-form/rapor-form';
 @Component({
   selector: 'app-guncelle',
   standalone: true,
-  imports: [RaporFormComponent],
+  imports: [RaporFormComponent, ButtonModule, InputTextModule],
   templateUrl: './guncelle.html',
 })
 export class GuncelleComponent implements OnInit {
@@ -26,18 +28,28 @@ export class GuncelleComponent implements OnInit {
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
-    if (!id) { this.vazgec(); return; }
+    if (!id) {
+      this.vazgec();
+      return;
+    }
     this.api.goruntule(id).subscribe({
-      next: kayit => {
+      next: (kayit) => {
         if (kayit.durum !== 'KAYITLI') {
-          this.messages.add({ severity: 'warn', summary: 'Güncelleme', detail: 'Yalnızca kayıtlı raporlar güncellenebilir.' });
+          this.messages.add({
+            severity: 'warn',
+            summary: 'Güncelleme',
+            detail: 'Yalnızca kayıtlı raporlar güncellenebilir.',
+          });
           this.vazgec();
           return;
         }
         this.kayit = kayit;
         this.cdr.markForCheck();
       },
-      error: (e: HttpErrorResponse) => { islemHatasi(this.messages, e); this.vazgec(); },
+      error: (e: HttpErrorResponse) => {
+        islemHatasi(this.messages, e);
+        this.vazgec();
+      },
     });
   }
 
@@ -45,8 +57,10 @@ export class GuncelleComponent implements OnInit {
     if (!this.kayit || this.yukleniyor || !this.editor.dogrula()) return;
     const id = this.kayit.id;
     this.confirm.confirm({
-      header: 'Güncelleme Onayı', message: 'Seçili rapor kaydını güncellemek istiyor musunuz?',
-      acceptLabel: 'Evet', rejectLabel: 'Hayır',
+      header: 'Güncelleme Onayı',
+      message: 'Seçili rapor kaydını güncellemek istiyor musunuz?',
+      acceptLabel: 'Evet',
+      rejectLabel: 'Hayır',
       accept: () => {
         this.yukleniyor = true;
         this.api.guncelle(id, this.editor.guncellemeDegeri()).subscribe({
@@ -67,5 +81,7 @@ export class GuncelleComponent implements OnInit {
     });
   }
 
-  vazgec(): void { void this.router.navigate(['/rapor-kayit-islemleri/sorgula']); }
+  vazgec(): void {
+    void this.router.navigate(['/rapor-kayit-islemleri/sorgula']);
+  }
 }

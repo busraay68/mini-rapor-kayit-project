@@ -162,39 +162,6 @@ button:disabled {
   gap: 10px;
   padding-top: 6px;
 }
-.button,
-.toolbar-button {
-  min-height: 38px;
-  padding: 8px 13px;
-  border: 1px solid #c8d4dc;
-  border-radius: 6px;
-  background: #fff;
-  color: #344957;
-  font-size: 0.87rem;
-  transition:
-    background 0.15s,
-    border-color 0.15s,
-    color 0.15s;
-}
-.button:hover:not(:disabled),
-.toolbar-button:hover:not(:disabled) {
-  border-color: #8ea5b2;
-  background: #f6f9fa;
-}
-.button-primary {
-  border-color: var(--app-teal);
-  background: var(--app-teal);
-  color: #fff;
-}
-.button-primary:hover:not(:disabled) {
-  border-color: var(--app-teal-dark);
-  background: var(--app-teal-dark);
-  color: #fff;
-}
-.button-link {
-  border-color: transparent;
-  background: transparent;
-}
 .result-panel {
   min-height: 520px;
 }
@@ -294,21 +261,6 @@ button:disabled {
 .answer-detail h3 {
   margin: 0 0 12px;
   font-size: 1rem;
-}
-.column-config {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 10px 0;
-}
-.column-option {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.column-option label {
-  cursor: pointer;
-  user-select: none;
 }
 .p-dialog .p-dialog-content {
   padding-top: 18px;
@@ -455,34 +407,6 @@ button:disabled {
   background: #f2f5f7;
   color: #344957;
   cursor: default;
-}
-
-.durum-etiketi {
-  display: inline-block;
-  padding: 4px 9px;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
-.durum-kayitli {
-  color: #f4eaea;
-  background: rgb(52 147 85 / 0.8);
-}
-
-.durum-cevaplandi {
-  color: #067647;
-  background: #dcfae6;
-}
-
-.durum-iptal {
-  color: #b42318;
-  background: #fee4e2;
-}
-
-.durum-tahakkuk_kesildi {
-  color: #6941c6;
-  background: #f1eaff;
 }
 
 // Rapor form sayfaları

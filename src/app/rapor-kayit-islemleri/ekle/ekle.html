@@ -3,10 +3,14 @@
   <form (submit)="$event.preventDefault(); kaydet()">
     <app-rapor-form />
     <div class="dialog-actions form-alt-actions">
-      <button class="button button-link" type="button" (click)="vazgec()">Vazgeç</button>
-      <button class="button button-primary" type="submit" [disabled]="yukleniyor">
-        {{ yukleniyor ? 'Kaydediliyor…' : 'Kaydet' }}
-      </button>
+      <p-button label="Vazgeç" severity="secondary" [text]="true" (onClick)="vazgec()" />
+      <p-button
+        label="Kaydet"
+        type="submit"
+        icon="pi pi-save"
+        [loading]="yukleniyor"
+        [disabled]="yukleniyor"
+      />
     </div>
   </form>
 </section>

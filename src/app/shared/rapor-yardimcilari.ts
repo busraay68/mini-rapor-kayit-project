@@ -18,7 +18,7 @@ export function tcknDogrula(control: AbstractControl): ValidationErrors | null {
   const sayilar = Array.from(deger, Number);
   const tek = sayilar[0] + sayilar[2] + sayilar[4] + sayilar[6] + sayilar[8];
   const cift = sayilar[1] + sayilar[3] + sayilar[5] + sayilar[7];
-  const onuncu = ((tek * 7 - cift) % 10 + 10) % 10;
+  const onuncu = (((tek * 7 - cift) % 10) + 10) % 10;
   const son = sayilar.slice(0, 10).reduce((a, b) => a + b, 0) % 10;
   return sayilar[9] === onuncu && sayilar[10] === son ? null : { tckn: true };
 }
@@ -37,7 +37,9 @@ export function tarihGecerliMi(tarih: string): boolean {
   const ay = Number(sonuc[2]);
   const gun = Number(sonuc[3]);
   const kontrol = new Date(yil, ay - 1, gun);
-  return kontrol.getFullYear() === yil && kontrol.getMonth() + 1 === ay && kontrol.getDate() === gun;
+  return (
+    kontrol.getFullYear() === yil && kontrol.getMonth() + 1 === ay && kontrol.getDate() === gun
+  );
 }
 
 export function alanHatasi(control: AbstractControl, varsayilan: string): string {
@@ -58,8 +60,12 @@ export function sunucuAlanHatalari(form: AbstractControl, error: HttpErrorRespon
   if (!alanlar || typeof alanlar !== 'object' || Array.isArray(alanlar)) return false;
   let bulundu = false;
   for (const [alan, mesaj] of Object.entries(alanlar)) {
-    const isim = alan === 'duzenlemeTarihiBaslangic' ? 'baslangicTarihi'
-      : alan === 'duzenlemeTarihiBitis' ? 'bitisTarihi' : alan;
+    const isim =
+      alan === 'duzenlemeTarihiBaslangic'
+        ? 'baslangicTarihi'
+        : alan === 'duzenlemeTarihiBitis'
+          ? 'bitisTarihi'
+          : alan;
     const kontrol = form.get(isim);
     if (!kontrol) continue;
     kontrol.setErrors({ ...kontrol.errors, server: String(mesaj) });
@@ -69,11 +75,21 @@ export function sunucuAlanHatalari(form: AbstractControl, error: HttpErrorRespon
   return bulundu;
 }
 
-export function islemHatasi(messages: MessageService, error: HttpErrorResponse, form?: AbstractControl): void {
+export function islemHatasi(
+  messages: MessageService,
+  error: HttpErrorResponse,
+  form?: AbstractControl,
+): void {
   if (form && sunucuAlanHatalari(form, error)) return;
-  const mesaj = error.status === 0 ? 'Sunucuya bağlanılamadı.' : error.status === 401
-    ? 'Oturum sona erdi. Yeniden giriş yapınız.'
-    : error.error?.detail || error.error?.mesaj || error.error?.message || `İşlem başarısız (HTTP ${error.status}).`;
+  const mesaj =
+    error.status === 0
+      ? 'Sunucuya bağlanılamadı.'
+      : error.status === 401
+        ? 'Oturum sona erdi. Yeniden giriş yapınız.'
+        : error.error?.detail ||
+          error.error?.mesaj ||
+          error.error?.message ||
+          `İşlem başarısız (HTTP ${error.status}).`;
   messages.add({ severity: 'error', summary: 'Hata', detail: String(mesaj) });
 }
 

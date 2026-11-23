@@ -2,6 +2,7 @@ import { ChangeDetectorRef, Component, ViewChild, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { ConfirmationService, MessageService } from 'primeng/api';
+import { ButtonModule } from 'primeng/button';
 import { RaporKayitApiService } from '../../rapor-kayit-api.service';
 import { basariMesaji } from '../../shared/rapor-yardimcilari';
 import { RaporFormComponent } from '../rapor-form/rapor-form';
@@ -9,7 +10,7 @@ import { RaporFormComponent } from '../rapor-form/rapor-form';
 @Component({
   selector: 'app-ekle',
   standalone: true,
-  imports: [RaporFormComponent],
+  imports: [RaporFormComponent, ButtonModule],
   templateUrl: './ekle.html',
 })
 export class EkleComponent {
@@ -24,12 +25,14 @@ export class EkleComponent {
   kaydet(): void {
     if (this.yukleniyor || !this.editor.dogrula()) return;
     this.confirm.confirm({
-      header: 'Kayıt Onayı', message: 'Rapor kaydını oluşturmak istiyor musunuz?',
-      acceptLabel: 'Evet', rejectLabel: 'Vazgeç',
+      header: 'Kayıt Onayı',
+      message: 'Rapor kaydını oluşturmak istiyor musunuz?',
+      acceptLabel: 'Evet',
+      rejectLabel: 'Vazgeç',
       accept: () => {
         this.yukleniyor = true;
         this.api.ekle(this.editor.deger()).subscribe({
-          next: kayit => {
+          next: (kayit) => {
             this.yukleniyor = false;
             basariMesaji(this.messages, `${kayit.raporKayitNo} numaralı kayıt oluşturuldu.`);
             void this.router.navigate(['/rapor-kayit-islemleri/sorgula'], {
@@ -47,5 +50,7 @@ export class EkleComponent {
     });
   }
 
-  vazgec(): void { void this.router.navigate(['/rapor-kayit-islemleri/sorgula']); }
+  vazgec(): void {
+    void this.router.navigate(['/rapor-kayit-islemleri/sorgula']);
+  }
 }

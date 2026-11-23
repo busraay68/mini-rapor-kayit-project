@@ -4,17 +4,26 @@ import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmationService, MessageService } from 'primeng/api';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { TextareaModule } from 'primeng/textarea';
 import { RaporKaydi, RaporKayitApiService } from '../../rapor-kayit-api.service';
 import {
-  DURUM_ETIKETLERI, alanHatasi, basariMesaji, bugununTarihi,
-  islemHatasi, sunucuAlanHatalari, tarihGecerliMi,
+  DURUM_ETIKETLERI,
+  alanHatasi,
+  basariMesaji,
+  bugununTarihi,
+  islemHatasi,
+  sunucuAlanHatalari,
+  tarihGecerliMi,
 } from '../../shared/rapor-yardimcilari';
 
 type CevapAlani = 'cevapTarihi' | 'cevapNumarasi' | 'sonuc';
 
 @Component({
-  selector: 'app-cevap-kaydi', standalone: true,
-  imports: [ReactiveFormsModule, DatePipe],
+  selector: 'app-cevap-kaydi',
+  standalone: true,
+  imports: [ReactiveFormsModule, DatePipe, ButtonModule, InputTextModule, TextareaModule],
   templateUrl: './cevap-kaydi.html',
 })
 export class CevapKaydiComponent implements OnInit {
@@ -43,23 +52,40 @@ export class CevapKaydiComponent implements OnInit {
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
-    if (!id) { this.vazgec(); return; }
+    if (!id) {
+      this.vazgec();
+      return;
+    }
     this.api.goruntule(id).subscribe({
-      next: kayit => {
-        if (kayit.durum !== 'KAYITLI' || kayit.anaRaporTuruAdi !== 'Teftiş Raporu' || !!kayit.cevapKayit) {
-          this.messages.add({ severity: 'warn', summary: 'Cevap Kaydı', detail: 'Bu rapora cevap kaydı yapılamaz.' });
+      next: (kayit) => {
+        if (
+          kayit.durum !== 'KAYITLI' ||
+          kayit.anaRaporTuruAdi !== 'Teftiş Raporu' ||
+          !!kayit.cevapKayit
+        ) {
+          this.messages.add({
+            severity: 'warn',
+            summary: 'Cevap Kaydı',
+            detail: 'Bu rapora cevap kaydı yapılamaz.',
+          });
           this.vazgec();
           return;
         }
         this.kayit = kayit;
         this.cdr.markForCheck();
       },
-      error: (e: HttpErrorResponse) => { islemHatasi(this.messages, e); this.vazgec(); },
+      error: (e: HttpErrorResponse) => {
+        islemHatasi(this.messages, e);
+        this.vazgec();
+      },
     });
   }
 
   hata(alan: CevapAlani): string {
-    return alanHatasi(this.form.controls[alan], `${this.alanlar.find(a => a.ad === alan)?.etiket} zorunludur.`);
+    return alanHatasi(
+      this.form.controls[alan],
+      `${this.alanlar.find((a) => a.ad === alan)?.etiket} zorunludur.`,
+    );
   }
 
   kaydet(): void {
@@ -79,7 +105,8 @@ export class CevapKaydiComponent implements OnInit {
     this.confirm.confirm({
       header: 'Cevap Kaydı Onayı',
       message: `${this.kayit.raporKayitNo} numaralı rapora cevap kaydı oluşturulsun mu?`,
-      acceptLabel: 'Evet', rejectLabel: 'Hayır',
+      acceptLabel: 'Evet',
+      rejectLabel: 'Hayır',
       accept: () => {
         this.yukleniyor = true;
         this.api.cevapKaydet(id, deger).subscribe({
@@ -100,5 +127,7 @@ export class CevapKaydiComponent implements OnInit {
     });
   }
 
-  vazgec(): void { void this.router.navigate(['/rapor-kayit-islemleri/sorgula']); }
+  vazgec(): void {
+    void this.router.navigate(['/rapor-kayit-islemleri/sorgula']);
+  }
 }

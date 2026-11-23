@@ -6,7 +6,13 @@
       <div class="user-info">
         <span>Vergi Dairesi Kullanıcısı</span>
         <img src="/profil.png" alt="Profil" class="profil-foto" />
-        <button class="toolbar-button" type="button" (click)="cikisYap()">Çıkış Yap</button>
+        <p-button
+          label="Çıkış Yap"
+          icon="pi pi-sign-out"
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="cikisYap()"
+        />
       </div>
     </header>
     <router-outlet />

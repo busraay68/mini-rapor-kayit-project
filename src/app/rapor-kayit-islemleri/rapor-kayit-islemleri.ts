@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
+import { ButtonModule } from 'primeng/button';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MessageService } from 'primeng/api';
 import { RaporKayitApiService, GirisYanit } from '../rapor-kayit-api.service';
@@ -8,7 +9,7 @@ import { islemHatasi } from '../shared/rapor-yardimcilari';
 @Component({
   selector: 'app-rapor-kayit-islemleri',
   standalone: true,
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, ButtonModule],
   templateUrl: './rapor-kayit-islemleri.html',
 })
 export class RaporKayitIslemleriComponent implements OnInit {

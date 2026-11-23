@@ -4,7 +4,8 @@
     <dl class="detail-grid">
       @for (alan of alanlar; track alan.alan) {
         <div [class.detail-wide]="alan.genis">
-          <dt>{{ alan.baslik }}</dt><dd>{{ detayDegeri(rapor, alan.alan) }}</dd>
+          <dt>{{ alan.baslik }}</dt>
+          <dd>{{ detayDegeri(rapor, alan.alan) }}</dd>
         </div>
       }
     </dl>
@@ -12,14 +13,31 @@
       <section class="answer-detail">
         <h3>Cevap Kaydı</h3>
         <dl class="detail-grid">
-          <div><dt>Cevap Numarası</dt><dd>{{ cevap.cevapNumarasi }}</dd></div>
-          <div><dt>Cevap Tarihi</dt><dd>{{ cevap.cevapTarihi | date:'dd.MM.yyyy' }}</dd></div>
-          <div class="detail-wide"><dt>Sonuç</dt><dd>{{ cevap.sonuc }}</dd></div>
+          <div>
+            <dt>Cevap Numarası</dt>
+            <dd>{{ cevap.cevapNumarasi }}</dd>
+          </div>
+          <div>
+            <dt>Cevap Tarihi</dt>
+            <dd>{{ cevap.cevapTarihi | date: 'dd.MM.yyyy' }}</dd>
+          </div>
+          <div class="detail-wide">
+            <dt>Sonuç</dt>
+            <dd>{{ cevap.sonuc }}</dd>
+          </div>
         </dl>
       </section>
     }
-  } @else { <p class="query-form">Rapor yükleniyor…</p> }
+  } @else {
+    <p class="query-form">Rapor yükleniyor…</p>
+  }
   <div class="dialog-actions form-alt-actions">
-    <a class="toolbar-button" routerLink="/rapor-kayit-islemleri/sorgula">Geri Dön</a>
+    <p-button
+      label="Geri Dön"
+      icon="pi pi-arrow-left"
+      severity="secondary"
+      [outlined]="true"
+      routerLink="/rapor-kayit-islemleri/sorgula"
+    />
   </div>
 </section>

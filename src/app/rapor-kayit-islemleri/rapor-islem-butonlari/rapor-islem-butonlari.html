@@ -1,8 +1,49 @@
-<div class="toolbar-actions">
-  <button class="toolbar-button" type="button" (click)="islem.emit('ekle')">Yeni Kayıt</button>
-  <button class="toolbar-button" type="button" [disabled]="!tahakkukUygun || yukleniyor()" (click)="islem.emit('tahakkuk')">Tahakkuk Kes</button>
-  <button class="toolbar-button" type="button" [disabled]="!cevapUygun || yukleniyor()" (click)="islem.emit('cevap')">Cevap Kaydı</button>
-  <button class="toolbar-button" type="button" [disabled]="!kayitli || yukleniyor()" (click)="islem.emit('guncelle')">Güncelle</button>
-  <button class="toolbar-button danger-action" type="button" [disabled]="!kayitli || yukleniyor()" (click)="islem.emit('iptal')">İptal Et</button>
-  <button class="toolbar-button" type="button" [disabled]="!kayit() || yukleniyor()" (click)="islem.emit('goruntule')">Görüntüle</button>
+<div class="toolbar-actions flex flex-wrap gap-2 justify-content-end">
+  <p-button
+    label="Yeni Kayıt"
+    icon="pi pi-plus"
+    severity="success"
+    [disabled]="yukleniyor()"
+    (onClick)="islem.emit('ekle')"
+  />
+  <p-button
+    label="Tahakkuk Kes"
+    icon="pi pi-check-circle"
+    severity="secondary"
+    [outlined]="true"
+    [disabled]="!tahakkukUygun || yukleniyor()"
+    (onClick)="islem.emit('tahakkuk')"
+  />
+  <p-button
+    label="Cevap Kaydı"
+    icon="pi pi-file-edit"
+    severity="secondary"
+    [outlined]="true"
+    [disabled]="!cevapUygun || yukleniyor()"
+    (onClick)="islem.emit('cevap')"
+  />
+  <p-button
+    label="Güncelle"
+    icon="pi pi-pencil"
+    severity="secondary"
+    [outlined]="true"
+    [disabled]="!kayitli || yukleniyor()"
+    (onClick)="islem.emit('guncelle')"
+  />
+  <p-button
+    label="İptal Et"
+    icon="pi pi-times-circle"
+    severity="danger"
+    [outlined]="true"
+    [disabled]="!kayitli || yukleniyor()"
+    (onClick)="islem.emit('iptal')"
+  />
+  <p-button
+    label="Görüntüle"
+    icon="pi pi-eye"
+    severity="secondary"
+    [outlined]="true"
+    [disabled]="!kayit() || yukleniyor()"
+    (onClick)="islem.emit('goruntule')"
+  />
 </div>

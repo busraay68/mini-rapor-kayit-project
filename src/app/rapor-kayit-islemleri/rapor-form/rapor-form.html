@@ -7,26 +7,63 @@
         <label [for]="alan.ad">{{ alan.etiket }}{{ alan.zorunlu ? ' *' : '' }}</label>
         @switch (alan.tur) {
           @case ('metin') {
-            <input pInputText [id]="alan.ad" [formControl]="form.controls[alan.ad]"
-              [maxlength]="alan.uzunluk || 255" [readonly]="alan.ad === 'unvan'"
-              [attr.inputmode]="alan.ad === 'tcKimlikNo' || alan.ad === 'vergiKimlikNo' ? 'numeric' : null"
-              class="w-full" />
+            <input
+              pInputText
+              [id]="alan.ad"
+              [formControl]="form.controls[alan.ad]"
+              [maxlength]="alan.uzunluk || 255"
+              [readonly]="alan.ad === 'unvan'"
+              [attr.inputmode]="
+                alan.ad === 'tcKimlikNo' || alan.ad === 'vergiKimlikNo' ? 'numeric' : null
+              "
+              class="w-full"
+            />
           }
           @case ('secim') {
-            <p-select [inputId]="alan.ad" [formControl]="form.controls[alan.ad]"
-              [options]="alan.ad === 'vergiKoduId' ? vergiKodlari : alan.ad === 'anaRaporTuruId' ? anaTurler : raporTurleri"
-              [optionLabel]="alan.ad === 'vergiKoduId' ? 'etiket' : 'ad'" optionValue="id"
-              [placeholder]="alan.ad === 'raporTuruId' && !form.controls.anaRaporTuruId.value ? 'Rapor türünü seçiniz' : alan.etiket + ' seçiniz'"
-              [filter]="alan.ad === 'vergiKoduId'" appendTo="body" class="w-full" />
+            <p-select
+              [inputId]="alan.ad"
+              [formControl]="form.controls[alan.ad]"
+              [options]="
+                alan.ad === 'vergiKoduId'
+                  ? vergiKodlari
+                  : alan.ad === 'anaRaporTuruId'
+                    ? anaTurler
+                    : raporTurleri
+              "
+              [optionLabel]="alan.ad === 'vergiKoduId' ? 'etiket' : 'ad'"
+              optionValue="id"
+              [placeholder]="
+                alan.ad === 'raporTuruId' && !form.controls.anaRaporTuruId.value
+                  ? 'Rapor türünü seçiniz'
+                  : alan.etiket + ' seçiniz'
+              "
+              [filter]="alan.ad === 'vergiKoduId'"
+              appendTo="body"
+              class="w-full"
+            />
           }
           @case ('tarih') {
-            <p-datepicker [inputId]="alan.ad" [formControl]="form.controls[alan.ad]"
-              dataType="string" dateFormat="yy-mm-dd" [showIcon]="true"
-              [readonlyInput]="false" [maxDate]="bugun" appendTo="body" styleClass="w-full" />
+            <p-datepicker
+              [inputId]="alan.ad"
+              [formControl]="form.controls[alan.ad]"
+              dataType="string"
+              dateFormat="yy-mm-dd"
+              [showIcon]="true"
+              [readonlyInput]="false"
+              [maxDate]="bugun"
+              appendTo="body"
+              styleClass="w-full"
+            />
           }
           @case ('aciklama') {
-            <textarea pTextarea [id]="alan.ad" [formControl]="form.controls[alan.ad]"
-              [maxlength]="alan.uzunluk || 255" rows="3" class="w-full"></textarea>
+            <textarea
+              pTextarea
+              [id]="alan.ad"
+              [formControl]="form.controls[alan.ad]"
+              [maxlength]="alan.uzunluk || 255"
+              rows="3"
+              class="w-full"
+            ></textarea>
           }
         }
         @if (hata(alan.ad); as mesaj) {

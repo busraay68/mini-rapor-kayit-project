@@ -3,13 +3,16 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MessageService } from 'primeng/api';
+import { ButtonModule } from 'primeng/button';
 import { RaporKaydi, RaporKayitApiService } from '../../rapor-kayit-api.service';
 import { DURUM_ETIKETLERI, islemHatasi } from '../../shared/rapor-yardimcilari';
 
 type DetayAlani = keyof RaporKaydi;
 @Component({
-  selector: 'app-goruntule', standalone: true,
-  imports: [RouterLink, DatePipe], templateUrl: './goruntule.html',
+  selector: 'app-goruntule',
+  standalone: true,
+  imports: [RouterLink, DatePipe, ButtonModule],
+  templateUrl: './goruntule.html',
 })
 export class GoruntuleComponent implements OnInit {
   private readonly api = inject(RaporKayitApiService);
@@ -39,7 +42,10 @@ export class GoruntuleComponent implements OnInit {
     const id = this.route.snapshot.paramMap.get('id');
     if (!id) return;
     this.api.goruntule(id).subscribe({
-      next: kayit => { this.kayit = kayit; this.cdr.markForCheck(); },
+      next: (kayit) => {
+        this.kayit = kayit;
+        this.cdr.markForCheck();
+      },
       error: (e: HttpErrorResponse) => islemHatasi(this.messages, e),
     });
   }
