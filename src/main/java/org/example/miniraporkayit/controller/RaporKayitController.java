@@ -44,7 +44,8 @@ public class RaporKayitController {
     @Operation(summary = SwaggerConstants.EKLE_SUMMARY, description = SwaggerConstants.EKLE_DESC)
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = SwaggerConstants.EKLE_201),
-            @ApiResponse(responseCode = "400", description = SwaggerConstants.EKLE_400)
+            @ApiResponse(responseCode = "400", description = SwaggerConstants.EKLE_400),
+            @ApiResponse(responseCode = "404", description = SwaggerConstants.EKLE_404)
     })
     public ResponseEntity<RaporKayitResponseDto> raporEkle(
             @Valid @RequestBody RaporKayitRequestDto request,
@@ -66,7 +67,9 @@ public class RaporKayitController {
     @Operation(summary = SwaggerConstants.GUNCELLE_SUMMARY, description = SwaggerConstants.GUNCELLE_DESC)
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = SwaggerConstants.GUNCELLE_200),
-            @ApiResponse(responseCode = "400", description = SwaggerConstants.GUNCELLE_400)
+            @ApiResponse(responseCode = "400", description = SwaggerConstants.GUNCELLE_400),
+            @ApiResponse(responseCode = "404", description = SwaggerConstants.GUNCELLE_404),
+            @ApiResponse(responseCode = "409", description = SwaggerConstants.GUNCELLE_409)
     })
     public ResponseEntity<RaporKayitResponseDto> raporGuncelle(@PathVariable UUID id,
                                                                @Valid @RequestBody GuncelleRaporKayitRequestDto request) {
@@ -76,8 +79,10 @@ public class RaporKayitController {
     @PostMapping("/{id}/cevap")
     @Operation(summary = SwaggerConstants.CEVAP_SUMMARY, description = SwaggerConstants.CEVAP_DESC)
     @ApiResponses({
-            @ApiResponse(responseCode = "201", description = SwaggerConstants.CEVAP_200),
-            @ApiResponse(responseCode = "400", description = SwaggerConstants.CEVAP_400)
+            @ApiResponse(responseCode = "201", description = SwaggerConstants.CEVAP_201),
+            @ApiResponse(responseCode = "400", description = SwaggerConstants.CEVAP_400),
+            @ApiResponse(responseCode = "404", description = SwaggerConstants.CEVAP_404),
+            @ApiResponse(responseCode = "409", description = SwaggerConstants.CEVAP_409)
     })
     public ResponseEntity<CevapKayitResponseDto> cevapKayit(@PathVariable UUID id,
                                                             @Valid @RequestBody CevapKayitRequestDto request) {
@@ -87,8 +92,9 @@ public class RaporKayitController {
     @PatchMapping("/{id}/iptal")
     @Operation(summary = SwaggerConstants.IPTAL_SUMMARY, description = SwaggerConstants.IPTAL_DESC)
     @ApiResponses({
-            @ApiResponse(responseCode = "204", description = SwaggerConstants.IPTAL_200),
-            @ApiResponse(responseCode = "400", description = SwaggerConstants.IPTAL_400)
+            @ApiResponse(responseCode = "204", description = SwaggerConstants.IPTAL_204),
+            @ApiResponse(responseCode = "404", description = SwaggerConstants.IPTAL_404),
+            @ApiResponse(responseCode = "409", description = SwaggerConstants.IPTAL_409)
     })
     public ResponseEntity<Void> iptalEt(@PathVariable UUID id) {
         raporKayitService.iptalEt(id);
@@ -99,7 +105,8 @@ public class RaporKayitController {
     @Operation(summary = SwaggerConstants.TAHAKKUK_SUMMARY, description = SwaggerConstants.TAHAKKUK_DESC)
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = SwaggerConstants.TAHAKKUK_200),
-            @ApiResponse(responseCode = "400", description = SwaggerConstants.TAHAKKUK_400)
+            @ApiResponse(responseCode = "404", description = SwaggerConstants.TAHAKKUK_404),
+            @ApiResponse(responseCode = "409", description = SwaggerConstants.TAHAKKUK_409)
     })
     public ResponseEntity<TahakkukResponseDto> tahakkukKes(@PathVariable UUID id) {
         return ResponseEntity.ok(raporKayitService.tahakkukKes(id));

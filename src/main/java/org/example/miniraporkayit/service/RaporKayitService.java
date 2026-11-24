@@ -2,6 +2,7 @@ package org.example.miniraporkayit.service;
 
 import lombok.RequiredArgsConstructor;
 import org.example.miniraporkayit.constant.MessageConstants;
+import org.example.miniraporkayit.constant.RaporConstants;
 import org.example.miniraporkayit.dto.request.CevapKayitRequestDto;
 import org.example.miniraporkayit.dto.request.GuncelleRaporKayitRequestDto;
 import org.example.miniraporkayit.dto.request.RaporKayitRequestDto;
@@ -57,30 +58,21 @@ public class RaporKayitService {
                 && request.getDuzenlemeTarihiBaslangic().isAfter(request.getDuzenlemeTarihiBitis())) {
             throw new BusinessRuleException(MessageConstants.TARIH_ARALIGI_HATASI);
         }
-        List<Integer> gecerliBoyutlar = List.of(10, 25, 50, 100);
-        if (!gecerliBoyutlar.contains(pageable.getPageSize())) {
-            throw new BusinessRuleException(MessageConstants.SAYFA_BOYUTU_HATASI);
+        if (!RaporConstants.GECERLI_SAYFA_BOYUTLARI.contains(pageable.getPageSize())) {
+            throw new BusinessRuleException(
+                    MessageConstants.SAYFA_BOYUTU_HATASI
+            );
         }
-        return raporKayitRepository.findAll(RaporKayitQuery.filtrele(request), pageable)
+
+        return raporKayitRepository
+                .findAll(RaporKayitQuery.filtrele(request), pageable)
                 .map(raporKayitMapper::toSorguResponseDto);
     }
-
     @Transactional
     public RaporKayitResponseDto raporEkle(RaporKayitRequestDto request, UUID kullaniciId) {
         if (bosMu(request.getVergiKimlikNo()) && bosMu(request.getTcKimlikNo())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Vergi Kimlik No veya T.C. Kimlik No girilmelidir.");
-        }
-        if (request.getDuzenlemeTarihi() == null
-                || request.getDuzenlemeTarihi().isAfter(LocalDate.now())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Düzenleme tarihi boş veya gelecekte olamaz.");
-        }
-
-        if (request.getRaporTarihi() == null
-                || request.getRaporTarihi().isAfter(LocalDate.now())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Rapor tarihi boş veya gelecekte olamaz.");
         }
 
         if (request.getRaporTarihi().isAfter(request.getDuzenlemeTarihi())) {
@@ -101,10 +93,9 @@ public class RaporKayitService {
         raporKayit.setAnaRaporTuruId(anaRaporTuru);
         raporKayit.setRaporTuruId(raporTuru);
         raporKayit.setVergiKoduId(vergiKodu);
-        KimlikResponseDto kimlik = kimlikService.kimlikBelirle(
+        KimlikResponseDto kimlik = kimlikService.kimlikSorgula(
                 request.getVergiKimlikNo(),
-                request.getTcKimlikNo(),
-                request.getUnvan()
+                request.getTcKimlikNo()
         );
         raporKayit.setVergiKimlikNo(kimlik.getVergiKimlikNo());
         raporKayit.setTcKimlikNo(kimlik.getTcKimlikNo());
@@ -149,10 +140,9 @@ public class RaporKayitService {
 
         raporTuruService.uyumlulukDogrula(raporTuru, anaRaporTuru);
 
-        KimlikResponseDto kimlik = kimlikService.kimlikGuncelle(
+        KimlikResponseDto kimlik = kimlikService.kimlikSorgula(
                 request.getVergiKimlikNo(),
-                request.getTcKimlikNo(),
-                request.getUnvan()
+                request.getTcKimlikNo()
         );
 
         raporKayitMapper.updateEntityFromDto(request, raporKayit);
@@ -240,17 +230,29 @@ public class RaporKayitService {
 
     @Transactional
     public TahakkukResponseDto tahakkukKes(UUID id) {
+
         RaporKayitEntity raporKayit = raporKayitBul(id);
-        String tahakkukFisNo = tahakkukFisNoOlustur();
+
         raporKayitDurumService.durumGecisiniUygula(raporKayit, DurumEnum.TAHAKKUK_KESILDI);
+
+        String tahakkukFisNo = tahakkukFisNoOlustur();
+
         raporKayit.setTahakkukFisNo(tahakkukFisNo);
+
         raporKayitRepository.save(raporKayit);
-        return new TahakkukResponseDto(id, tahakkukFisNo, raporKayit.getDurum(), "Tahakkuk başarıyla kesildi.");
+
+        return new TahakkukResponseDto(
+                id,
+                tahakkukFisNo,
+                raporKayit.getDurum(),
+                "Tahakkuk başarıyla kesildi."
+        );
     }
 
     private RaporKayitEntity raporKayitBul(UUID id) {
         return raporKayitRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Rapor bulunamadı."));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, MessageConstants.RAPOR_BULUNAMADI
+                ));
     }
 
     private String raporKayitNoOlustur() {

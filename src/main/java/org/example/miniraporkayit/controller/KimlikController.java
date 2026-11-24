@@ -26,24 +26,21 @@ public class KimlikController {
     private final KimlikService kimlikService;
 
     @GetMapping(ApiConstants.SORGULA)
-    @Operation(summary = SwaggerConstants.KIMLIK_SORGULA_SUMMARY,
-            description = SwaggerConstants.KIMLIK_SORGULA_DESC)
-    @ApiResponses(value = {
+    @Operation(
+            summary = SwaggerConstants.KIMLIK_SORGULA_SUMMARY,
+            description = SwaggerConstants.KIMLIK_SORGULA_DESC
+    )
+    @ApiResponses({
             @ApiResponse(responseCode = "200", description = SwaggerConstants.KIMLIK_SORGULA_200),
-            @ApiResponse(responseCode = "400", description = "İş kuralı ihlali (İkisi birden boş veya ikisi birden dolu olamaz)"),
-            @ApiResponse(responseCode = "404", description = SwaggerConstants.KIMLIK_SORGULA_404)
+            @ApiResponse(responseCode = "400", description = SwaggerConstants.KIMLIK_SORGULA_400),
+            @ApiResponse(responseCode = "404", description = SwaggerConstants.KIMLIK_SORGULA_404),
+            @ApiResponse(responseCode = "409", description = SwaggerConstants.KIMLIK_SORGULA_409)
     })
-    public ResponseEntity<?> sorgula(@ParameterObject @Valid KimlikRequestDto request) {
+    public ResponseEntity<KimlikResponseDto> sorgula(
+            @ParameterObject @Valid KimlikRequestDto request) {
 
-        boolean isVknBlank = request.getVergiKimlikNo() == null || request.getVergiKimlikNo().isBlank();
-        boolean isTcknBlank = request.getTcKimlikNo() == null || request.getTcKimlikNo().isBlank();
-
-        if (isVknBlank && isTcknBlank) {
-            return ResponseEntity.badRequest().body("VKN veya TCKN'den biri mutlaka girilmelidir.");
-        }
-
-
-        KimlikResponseDto response = kimlikService.getUnvanByKimlikNo(request);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(
+                kimlikService.getUnvanByKimlikNo(request)
+        );
     }
 }

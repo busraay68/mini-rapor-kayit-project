@@ -14,7 +14,6 @@ import java.util.UUID;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-
 public class GuncelleRaporKayitRequestDto {
 
     @Pattern(regexp = "\\d{10}", message = "Vergi Kimlik No 10 haneli olmalıdır.")
@@ -23,31 +22,29 @@ public class GuncelleRaporKayitRequestDto {
     @ValidTckn
     private String tcKimlikNo;
 
-    @NotBlank
-    private String unvan;
+   private String unvan;
 
-    @NotNull
+    @NotNull(message = "Vergi kodu zorunludur.")
     private UUID vergiKoduId;
 
-    @NotNull
+    @NotNull(message = "Ana rapor türü zorunludur.")
     private UUID anaRaporTuruId;
 
-    @NotNull
+    @NotNull(message = "Rapor türü zorunludur.")
     private UUID raporTuruId;
 
-    @NotNull
+    @NotNull(message = "Düzenleme tarihi zorunludur.")
     @PastOrPresent(message = "Düzenleme tarihi ileri bir tarih olamaz.")
     private LocalDate duzenlemeTarihi;
 
-    @NotNull
+    @NotNull(message = "Rapor tarihi zorunludur.")
     @PastOrPresent(message = "Rapor tarihi ileri bir tarih olamaz.")
     private LocalDate raporTarihi;
 
     @NotBlank(message = "Rapor numarası zorunludur.")
-    @Size(max = 50)
+    @Size(max = 50, message = "Rapor numarası en fazla 50 karakter olabilir.")
     private String raporNumarasi;
 
     @Size(max = 255, message = "Açıklama en fazla 255 karakter olabilir.")
     private String aciklama;
-
 }

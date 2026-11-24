@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.example.miniraporkayit.constant.ApiConstants;
 import org.example.miniraporkayit.dto.request.LoginRequestDto;
 import org.example.miniraporkayit.dto.response.LoginResponseDto;
 import org.example.miniraporkayit.service.KullaniciService;
@@ -15,12 +16,12 @@ import java.util.UUID;
 
 @CrossOrigin(origins = "http://localhost:4200")
 @RestController
-@RequestMapping("/api/oturum")
+@RequestMapping(ApiConstants.API_BASE_URL + ApiConstants.OTURUM)
 @RequiredArgsConstructor
 public class OturumController {
     private final KullaniciService kullaniciService;
 
-    @PostMapping("/giris")
+    @PostMapping(ApiConstants.GIRIS)
     public LoginResponseDto giris
             (@Valid @RequestBody LoginRequestDto request,
                                   HttpServletRequest servletRequest) {
@@ -31,15 +32,19 @@ public class OturumController {
         return kullanici;
     }
 
-    @GetMapping("/ben")
-    public LoginResponseDto ben(@SessionAttribute(name = "kullaniciId", required = false) UUID kullaniciId) {
+    @GetMapping(ApiConstants.AKTIF_KULLANICI)
+    public LoginResponseDto aktifKullanici(@SessionAttribute(name = "kullaniciId", required = false) UUID kullaniciId) {
+
         if (kullaniciId == null) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Giriş yapılmamış.");
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Giriş yapılmamış."
+            );
         }
         return kullaniciService.kullaniciBul(kullaniciId);
     }
 
-    @PostMapping("/cikis")
+    @PostMapping(ApiConstants.CIKIS)
     public ResponseEntity<Void> cikis(HttpServletRequest request) {
         HttpSession oturum = request.getSession(false);
         if (oturum != null) oturum.invalidate();

@@ -17,6 +17,7 @@ public interface RaporKayitMapper {
     @Mapping(source = "raporTuruId", target = "raporTuruId.id")
     @Mapping(source = "vergiKoduId", target = "vergiKoduId.id")
     @Mapping(source = "anaRaporTuruId", target = "anaRaporTuruId.id")
+    @Mapping(target = "unvan", ignore = true)
     RaporKayitEntity toRaporKayitEntity(RaporKayitRequestDto request);
 
     @Mapping(target = "vergiKodu", source = "vergiKoduId.kod")
@@ -36,5 +37,6 @@ public interface RaporKayitMapper {
     @Mapping(target = "raporTuruId", ignore = true)
     @Mapping(target = "vergiKoduId", ignore = true)
     @Mapping(target = "anaRaporTuruId", ignore = true)
+    @Mapping(target = "unvan", ignore = true)
     void updateEntityFromDto(GuncelleRaporKayitRequestDto dto, @MappingTarget RaporKayitEntity entity);
 }

@@ -16,7 +16,7 @@ import java.util.UUID;
 
 @CrossOrigin(origins = "http://localhost:4200")
 @RestController
-@RequestMapping(ApiConstants.API_BASE_URL + "/referans")
+@RequestMapping(ApiConstants.API_BASE_URL + ApiConstants.REFERANS)
 @RequiredArgsConstructor
 public class ReferansController {
 
@@ -24,17 +24,17 @@ public class ReferansController {
     private final RaporTuruService raporTuruService;
     private final VergiKoduService vergiKoduService;
 
-    @GetMapping("/ana-rapor-turleri")
+    @GetMapping(ApiConstants.ANA_RAPOR_TURLERI)
     public ResponseEntity<List<AnaRaporTuruResponseDto>> getAnaRaporTurleri() {
         return ResponseEntity.ok(anaRaporTuruService.tumunuGetir());
     }
 
-    @GetMapping("/ana-rapor-turleri/{anaRaporTuruId}/rapor-turleri")
+    @GetMapping(ApiConstants.ANA_RAPOR_TURLERI + "/{anaRaporTuruId}" + ApiConstants.RAPOR_TURLERI)
     public ResponseEntity<List<RaporTuruResponseDto>> getRaporTurleriByAnaTur(@PathVariable UUID anaRaporTuruId) {
         return ResponseEntity.ok(raporTuruService.anaTureGoreGetir(anaRaporTuruId));
     }
 
-    @GetMapping("/vergi-kodlari")
+    @GetMapping(ApiConstants.VERGI_KODLARI)
     public ResponseEntity<List<VergiKoduResponseDto>> getVergiKodlari() {
         return ResponseEntity.ok(vergiKoduService.tumunuGetir());
     }
