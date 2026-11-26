@@ -1,4 +1,5 @@
 package org.example.miniraporkayit.service;
+import org.example.miniraporkayit.constant.ExceptionCodeConstants;
 
 import lombok.RequiredArgsConstructor;
 import org.example.miniraporkayit.constant.MessageConstants;
@@ -20,12 +21,9 @@ import org.example.miniraporkayit.repository.RaporKayitRepository;
 import org.example.miniraporkayit.query.RaporKayitQuery;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDate;
-import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -45,41 +43,44 @@ public class RaporKayitService {
     public Page<RaporSorguResponseDto> raporlariSorgula(RaporSorguRequestDto request, Pageable pageable) {
         LocalDate bugun = LocalDate.now();
 
-        if ((request.getDuzenlemeTarihiBaslangic() != null
-                && request.getDuzenlemeTarihiBaslangic().isAfter(bugun))
-                || (request.getDuzenlemeTarihiBitis() != null
-                && request.getDuzenlemeTarihiBitis().isAfter(bugun))) {
-            throw new BusinessRuleException(
-                    "Gelecek tarihli raporlar sorgulanamaz."
-            );
+        if (request.getDuzenlemeTarihiBaslangic() != null
+                && request.getDuzenlemeTarihiBaslangic().isAfter(bugun)) {
+            throw BusinessRuleException.alan(ExceptionCodeConstants.SORGULAMA_BASLANGIC_TARIHI_GELECEK, "duzenlemeTarihiBaslangic", MessageConstants.SORGULAMA_BASLANGIC_TARIHI_GELECEK);
+        }
+        if (request.getDuzenlemeTarihiBitis() != null
+                && request.getDuzenlemeTarihiBitis().isAfter(bugun)) {
+            throw BusinessRuleException.alan(ExceptionCodeConstants.SORGULAMA_BITIS_TARIHI_GELECEK, "duzenlemeTarihiBitis", MessageConstants.SORGULAMA_BITIS_TARIHI_GELECEK);
         }
         if (request.getDuzenlemeTarihiBaslangic() != null
                 && request.getDuzenlemeTarihiBitis() != null
                 && request.getDuzenlemeTarihiBaslangic().isAfter(request.getDuzenlemeTarihiBitis())) {
-            throw new BusinessRuleException(MessageConstants.TARIH_ARALIGI_HATASI);
+            throw BusinessRuleException.alan(ExceptionCodeConstants.GECERSIZ_TARIH_ARALIGI, "duzenlemeTarihiBitis", MessageConstants.TARIH_ARALIGI_HATASI);
         }
         if (!RaporConstants.GECERLI_SAYFA_BOYUTLARI.contains(pageable.getPageSize())) {
-            throw new BusinessRuleException(
-                    MessageConstants.SAYFA_BOYUTU_HATASI
-            );
+            throw BusinessRuleException.dogrulama(ExceptionCodeConstants.GECERSIZ_SAYFA_BOYUTU, MessageConstants.SAYFA_BOYUTU_HATASI);
         }
-
-        return raporKayitRepository
-                .findAll(RaporKayitQuery.filtrele(request), pageable)
+        return raporKayitRepository.findAll(RaporKayitQuery.filtrele(request), pageable)
                 .map(raporKayitMapper::toSorguResponseDto);
     }
+
     @Transactional
     public RaporKayitResponseDto raporEkle(RaporKayitRequestDto request, UUID kullaniciId) {
+        if (kullaniciId == null) throw BusinessRuleException.yetkisiz(ExceptionCodeConstants.OTURUM_GEREKLI, MessageConstants.OTURUM_ACMANIZ_GEREKIYOR);
         if (bosMu(request.getVergiKimlikNo()) && bosMu(request.getTcKimlikNo())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Vergi Kimlik No veya T.C. Kimlik No girilmelidir.");
+            throw BusinessRuleException.alan(ExceptionCodeConstants.KIMLIK_NUMARASI_ZORUNLU, "vergiKimlikNo", MessageConstants.VKN_TCKN_ZORUNLU);
+        }
+        if (request.getDuzenlemeTarihi() == null
+                || request.getDuzenlemeTarihi().isAfter(LocalDate.now())) {
+            throw BusinessRuleException.alan(ExceptionCodeConstants.GECERSIZ_DUZENLEME_TARIHI, "duzenlemeTarihi", MessageConstants.GECERSIZ_DUZENLEME_TARIHI);
+        }
+
+        if (request.getRaporTarihi() == null
+                || request.getRaporTarihi().isAfter(LocalDate.now())) {
+            throw BusinessRuleException.alan(ExceptionCodeConstants.GECERSIZ_RAPOR_TARIHI, "raporTarihi", MessageConstants.GECERSIZ_RAPOR_TARIHI);
         }
 
         if (request.getRaporTarihi().isAfter(request.getDuzenlemeTarihi())) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Rapor tarihi düzenleme tarihinden sonra olamaz."
-            );
+            throw BusinessRuleException.alan(ExceptionCodeConstants.RAPOR_TARIHI_SONRA_OLAMAZ, "raporTarihi", MessageConstants.RAPOR_TARIHI_SONRA_OLAMAZ);
         }
 
         KullaniciEntity kullanici = kullaniciService.entityBul(kullaniciId);
@@ -93,9 +94,10 @@ public class RaporKayitService {
         raporKayit.setAnaRaporTuruId(anaRaporTuru);
         raporKayit.setRaporTuruId(raporTuru);
         raporKayit.setVergiKoduId(vergiKodu);
-        KimlikResponseDto kimlik = kimlikService.kimlikSorgula(
+        KimlikResponseDto kimlik = kimlikService.kimlikBelirle(
                 request.getVergiKimlikNo(),
-                request.getTcKimlikNo()
+                request.getTcKimlikNo(),
+                request.getUnvan()
         );
         raporKayit.setVergiKimlikNo(kimlik.getVergiKimlikNo());
         raporKayit.setTcKimlikNo(kimlik.getTcKimlikNo());
@@ -123,10 +125,7 @@ public class RaporKayitService {
 
         if (bosMu(request.getVergiKimlikNo())
                 && bosMu(request.getTcKimlikNo())) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "VKN veya TCKN girilmelidir."
-            );
+            throw BusinessRuleException.alan(ExceptionCodeConstants.KIMLIK_NUMARASI_ZORUNLU, "vergiKimlikNo", MessageConstants.VKN_TCKN_ZORUNLU);
         }
 
         AnaRaporTuruEntity anaRaporTuru =
@@ -140,9 +139,10 @@ public class RaporKayitService {
 
         raporTuruService.uyumlulukDogrula(raporTuru, anaRaporTuru);
 
-        KimlikResponseDto kimlik = kimlikService.kimlikSorgula(
+        KimlikResponseDto kimlik = kimlikService.kimlikGuncelle(
                 request.getVergiKimlikNo(),
-                request.getTcKimlikNo()
+                request.getTcKimlikNo(),
+                request.getUnvan()
         );
 
         raporKayitMapper.updateEntityFromDto(request, raporKayit);
@@ -166,20 +166,16 @@ public class RaporKayitService {
 
         RaporKayitEntity raporKayit = raporKayitBul(id);
 
-        if (raporKayit.getDurum() != DurumEnum.KAYITLI
-                || raporKayit.getCevapKayit() != null) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Bu rapora cevap kaydı yapılamaz veya daha önce cevap girilmiştir."
-            );
+        if (raporKayit.getCevapKayit() != null) {
+            throw BusinessRuleException.cakisma(ExceptionCodeConstants.RAPOR_ZATEN_CEVAPLANDI, MessageConstants.RAPOR_ZATEN_CEVAPLANDI);
+        }
+        if (raporKayit.getDurum() != DurumEnum.KAYITLI) {
+            throw BusinessRuleException.cakisma(ExceptionCodeConstants.CEVAP_ICIN_RAPOR_DURUMU_UYGUN_DEGIL, MessageConstants.CEVAP_ICIN_RAPOR_DURUMU_UYGUN_DEGIL);
         }
 
-        if (!"Teftiş Raporu".equalsIgnoreCase(
+        if (!RaporConstants.TEFTIS_RAPORU_ADI.equalsIgnoreCase(
                 raporKayit.getAnaRaporTuruId().getAd())) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Cevap kaydı yalnızca Teftiş Raporu için yapılabilir."
-            );
+            throw BusinessRuleException.cakisma(ExceptionCodeConstants.CEVAP_SADECE_TEFIS_RAPORUNA, MessageConstants.CEVAP_SADECE_TEFIS_RAPORUNA);
         }
 
         LocalDate cevapTarihi = request.getCevapTarihi();
@@ -188,10 +184,7 @@ public class RaporKayitService {
                 || cevapTarihi.isAfter(LocalDate.now())
                 || (raporKayit.getRaporTarihi() != null
                 && cevapTarihi.isBefore(raporKayit.getRaporTarihi()))) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Cevap tarihi, rapor tarihinden önce veya bugünden sonra olamaz."
-            );
+            throw BusinessRuleException.alan(ExceptionCodeConstants.GECERSIZ_CEVAP_TARIHI, "cevapTarihi", MessageConstants.GECERSIZ_CEVAP_TARIHI);
         }
 
         CevapKayitResponseDto response =
@@ -211,14 +204,10 @@ public class RaporKayitService {
     public void iptalEt(UUID id) {
         RaporKayitEntity raporKayit = raporKayitBul(id);
 
-        raporKayitDurumService.guncellenebilirOldugunuDogrula(raporKayit);
-
         if (raporKayit.getCevapKayit() != null) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Cevap kaydı oluşturulmuş rapor iptal edilemez."
-            );
+            throw BusinessRuleException.cakisma(ExceptionCodeConstants.CEVAP_KAYDI_OLAN_RAPOR_IPTAL_EDILEMEZ, MessageConstants.CEVAP_KAYDI_OLAN_RAPOR_IPTAL_EDILEMEZ);
         }
+        raporKayitDurumService.iptalEdilebilirOldugunuDogrula(raporKayit);
 
         raporKayitDurumService.durumGecisiniUygula(
                 raporKayit,
@@ -230,42 +219,37 @@ public class RaporKayitService {
 
     @Transactional
     public TahakkukResponseDto tahakkukKes(UUID id) {
-
         RaporKayitEntity raporKayit = raporKayitBul(id);
-
-        raporKayitDurumService.durumGecisiniUygula(raporKayit, DurumEnum.TAHAKKUK_KESILDI);
-
+        if (raporKayit.getDurum() == DurumEnum.TAHAKKUK_KESILDI ||
+                (raporKayit.getTahakkukFisNo() != null && !raporKayit.getTahakkukFisNo().isBlank())) {
+            throw BusinessRuleException.cakisma(ExceptionCodeConstants.TAHAKKUK_ZATEN_KESILDI, MessageConstants.TAHAKKUK_ZATEN_KESILDI);
+        }
+        if (raporKayit.getDurum() != DurumEnum.KAYITLI) {
+            throw BusinessRuleException.cakisma(ExceptionCodeConstants.TAHAKKUK_ICIN_RAPOR_DURUMU_UYGUN_DEGIL, MessageConstants.TAHAKKUK_ICIN_RAPOR_DURUMU_UYGUN_DEGIL);
+        }
         String tahakkukFisNo = tahakkukFisNoOlustur();
-
+        raporKayitDurumService.durumGecisiniUygula(raporKayit, DurumEnum.TAHAKKUK_KESILDI);
         raporKayit.setTahakkukFisNo(tahakkukFisNo);
-
         raporKayitRepository.save(raporKayit);
-
-        return new TahakkukResponseDto(
-                id,
-                tahakkukFisNo,
-                raporKayit.getDurum(),
-                "Tahakkuk başarıyla kesildi."
-        );
+        return new TahakkukResponseDto(id, tahakkukFisNo, raporKayit.getDurum(), MessageConstants.TAHAKKUK_BASARILI);
     }
 
     private RaporKayitEntity raporKayitBul(UUID id) {
         return raporKayitRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, MessageConstants.RAPOR_BULUNAMADI
-                ));
+                .orElseThrow(() -> BusinessRuleException.bulunamadi(ExceptionCodeConstants.RAPOR_BULUNAMADI, MessageConstants.RAPOR_BULUNAMADI));
     }
 
     private String raporKayitNoOlustur() {
         String raporKayitNo;
         do {
-            raporKayitNo = "RK-" + LocalDate.now().getYear() + "-"
-                    + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+            raporKayitNo = RaporConstants.RAPOR_KAYIT_NO_ONEKI + LocalDate.now().getYear() + "-"
+                    + UUID.randomUUID().toString().substring(0, RaporConstants.KISA_UUID_UZUNLUGU).toUpperCase();
         } while (raporKayitRepository.existsByRaporKayitNoIgnoreCase(raporKayitNo));
         return raporKayitNo;
     }
 
     private String tahakkukFisNoOlustur() {
-        return "THK-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+        return RaporConstants.TAHAKKUK_FIS_NO_ONEKI + UUID.randomUUID().toString().substring(0, RaporConstants.KISA_UUID_UZUNLUGU).toUpperCase();
     }
 
     private boolean bosMu(String deger) {

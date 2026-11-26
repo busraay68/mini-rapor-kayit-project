@@ -1,22 +1,67 @@
-
 package org.example.miniraporkayit.constant;
 
 import lombok.experimental.UtilityClass;
 
 @UtilityClass
 public class MessageConstants {
-
-    public final String TARIH_ARALIGI_HATASI = "Başlangıç tarihi, bitiş tarihinden sonra olamaz.";
-
-    public final String SAYFA_BOYUTU_HATASI = "Sayfa başı kayıt sayısı sadece 10, 25, 50 veya 100 olabilir.";
-
-    public final String RAPOR_BULUNAMADI = "Rapor bulunamadı.";
-
+    public final String BASLIK_BULUNAMADI = "Bulunamadı";
+    public final String BASLIK_ERISIM_ENGELLENDI = "Erişim Engellendi";
+    public final String BASLIK_GECERSIZ_ISTEK = "Geçersiz İstek";
+    public final String BASLIK_HTTP_METOT_DESTEKLENMIYOR = "HTTP Metodu Desteklenmiyor";
+    public final String BASLIK_ISLEM_BASARISIZ = "İşlem Başarısız";
+    public final String BASLIK_ISLEM_CAKISMASI = "İşlem Çakışması";
+    public final String BASLIK_MEDYA_TURU_DESTEKLENMIYOR = "Medya Türü Desteklenmiyor";
+    public final String BASLIK_OTURUM_GEREKLI = "Oturum Gerekli";
+    public final String BASLIK_SUNUCU_HATASI = "Sunucu Hatası";
+    public final String BENZERSIZ_KAYIT_CAKISMASI = "Aynı benzersiz değere sahip bir kayıt zaten var.";
+    public final String CEVAP_ICIN_RAPOR_DURUMU_UYGUN_DEGIL = "Cevap kaydı yalnızca KAYITLI durumdaki rapora oluşturulabilir.";
+    public final String CEVAP_KAYDI_OLAN_RAPOR_IPTAL_EDILEMEZ = "Cevap kaydı oluşturulmuş rapor iptal edilemez.";
+    public final String CEVAP_SADECE_TEFIS_RAPORUNA = "Cevap kaydı yalnızca Teftiş Raporu için yapılabilir.";
+    public final String FORM_ALANLARI_KONTROL = "Form alanlarını kontrol ediniz.";
+    public final String GECERSIZ_ALAN = "Geçersiz alan.";
+    public final String GECERSIZ_ANA_RAPOR_TURU = "Ana rapor türü bulunamadı.";
+    public final String GECERSIZ_CEVAP_TARIHI = "Cevap tarihi, rapor tarihinden önce veya bugünden sonra olamaz.";
+    public final String GECERSIZ_DEGER = "Geçersiz değer.";
+    public final String GECERSIZ_DURUM_GECISI = "Bu rapor için durum geçişine izin verilmiyor.";
+    public final String GECERSIZ_DUZENLEME_TARIHI = "Düzenleme tarihi boş veya gelecekte olamaz.";
+    public final String GECERSIZ_JSON = "JSON biçimini ve alan türlerini kontrol ediniz.";
+    public final String GECERSIZ_PARAMETRE = "Parametre türü veya biçimi geçersiz.";
+    public final String GECERSIZ_RAPOR_TARIHI = "Rapor tarihi boş veya gelecekte olamaz.";
+    public final String GECERSIZ_RAPOR_TURU = "Rapor türü bulunamadı.";
+    public final String GECERSIZ_VERGI_KODU = "Vergi kodu bulunamadı.";
+    public final String GIRIS_BILGILERI_GECERSIZ = "Kullanıcı kodu veya şifre hatalı.";
+    public final String GIRIS_YAPILMAMIS = "Giriş yapılmamış.";
+    public final String HATA_KODU_ZORUNLU = "Hata kodu zorunludur.";
+    public final String ISTEK_ISLENEMEDI = "İstek işlenemedi.";
+    public final String ISTEK_PARAMETRELERI_KONTROL = "İstek parametrelerini kontrol ediniz.";
     public final String KIMLIK_BULUNAMADI = "Kimlik numarasına ait kayıt bulunamadı.";
-
+    public final String KIMLIK_MASTER_VKN_EKSIK = "Kimlik master verisi tutarsız: TCKN bulunan kaydın VKN alanı boş.";
+    public final String KIMLIK_MASTER_UNVAN_EKSIK = "Kimlik master verisinde zorunlu ünvan alanı boş.";
+    public final String KIMLIK_RESPONSE_DONUSUM_HATASI = "Kimlik yanıtına dönüştürülürken zorunlu ünvan değeri kayboldu.";
+    public final String KIMLIK_NUMARALARI_ESLESMIYOR = "VKN ve TCKN farklı kimlik kayıtlarına ait.";
+    public final String LOG_API_HATA = "API hataId={} kod={} status={} uri={}";
+    public final String LOG_BENZERSIZ_CAKISMA = "Benzersiz alan çakışması: {}";
+    public final String LOG_MVC_5XX = "Spring MVC 5xx hataId={} status={} uri={}";
+    public final String LOG_MVC_HATA = "Spring MVC hataId={} status={} uri={}";
+    public final String OTURUM_ACMANIZ_GEREKIYOR = "Oturum açmanız gerekiyor.";
+    public final String OTURUM_KULLANICISI_BULUNAMADI = "Oturum kullanıcısı bulunamadı.";
+    public final String RAPOR_BULUNAMADI = "Rapor bulunamadı.";
+    public final String RAPOR_GUNCELLEME_DURUMU_UYGUN_DEGIL = "Sadece KAYITLI durumdaki raporlar güncellenebilir.";
+    public final String RAPOR_IPTAL_DURUMU_UYGUN_DEGIL = "Sadece KAYITLI durumdaki raporlar iptal edilebilir.";
+    public final String RAPOR_TARIHI_SONRA_OLAMAZ = "Rapor tarihi düzenleme tarihinden sonra olamaz.";
+    public final String RAPOR_TURU_ANA_TUR_UYUMSUZ = "Seçilen rapor türü, ana rapor türüyle eşleşmiyor.";
+    public final String RAPOR_ZATEN_CEVAPLANDI = "Bu rapora daha önce cevap kaydı oluşturulmuş.";
+    public final String SAYFA_BOYUTU_HATASI = "Sayfa başı kayıt sayısı sadece 10, 25, 50 veya 100 olabilir.";
+    public final String SORGULAMA_BASLANGIC_TARIHI_GELECEK = "Başlangıç tarihi gelecekte olamaz.";
+    public final String SORGULAMA_BITIS_TARIHI_GELECEK = "Bitiş tarihi gelecekte olamaz.";
+    public final String SUNUCU_HATASI = "Beklenmeyen bir sunucu hatası oluştu.";
+    public final String TAHAKKUK_BASARILI = "Tahakkuk başarıyla kesildi.";
+    public final String TAHAKKUK_ICIN_RAPOR_DURUMU_UYGUN_DEGIL = "Tahakkuk yalnızca KAYITLI durumdaki rapora kesilebilir.";
+    public final String TAHAKKUK_ZATEN_KESILDI = "Bu rapor için daha önce tahakkuk kesilmiş.";
+    public final String TARIH_ARALIGI_HATASI = "Başlangıç tarihi, bitiş tarihinden sonra olamaz.";
+    public final String TCKN_KIMLIKLE_ESLESMIYOR = "Kimlik kaydındaki TCKN bilgisi eşleşmiyor.";
+    public final String VERITABANI_BUTUNLUK_HATASI = "Veri işlenirken bir sunucu hatası oluştu.";
+    public final String VERITABANI_ERISILEMIYOR = "Veritabanı hizmetine şu anda erişilemiyor.";
+    public final String VKN_KIMLIKLE_ESLESMIYOR = "Kimlik kaydındaki VKN bilgisi eşleşmiyor.";
     public final String VKN_TCKN_ZORUNLU = "VKN veya TCKN girilmelidir.";
-
-    public final String DURUM_GECISI_HATASI = "Bu rapor için istenen durum değişikliği yapılamaz.";
-
-    public final String BEKLENMEYEN_HATA = "İşlem sırasında beklenmeyen bir hata oluştu.";
 }

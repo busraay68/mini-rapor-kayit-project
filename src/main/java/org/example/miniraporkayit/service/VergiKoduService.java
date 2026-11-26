@@ -1,13 +1,14 @@
 package org.example.miniraporkayit.service;
+import org.example.miniraporkayit.constant.ExceptionCodeConstants;
+import org.example.miniraporkayit.constant.MessageConstants;
 
 import lombok.RequiredArgsConstructor;
+import org.example.miniraporkayit.exception.BusinessRuleException;
 import org.example.miniraporkayit.dto.response.VergiKoduResponseDto;
 import org.example.miniraporkayit.entity.VergiKoduEntity;
 import org.example.miniraporkayit.repository.VergiKoduRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.UUID;
@@ -28,6 +29,6 @@ public class VergiKoduService {
 
     public VergiKoduEntity entityBul(UUID id) {
         return vergiKoduRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vergi kodu bulunamadı."));
+                .orElseThrow(() -> BusinessRuleException.dogrulama(ExceptionCodeConstants.GECERSIZ_VERGI_KODU, MessageConstants.GECERSIZ_VERGI_KODU));
     }
 }

@@ -1,14 +1,15 @@
 package org.example.miniraporkayit.service;
+import org.example.miniraporkayit.constant.ExceptionCodeConstants;
+import org.example.miniraporkayit.constant.MessageConstants;
 
 import lombok.RequiredArgsConstructor;
+import org.example.miniraporkayit.exception.BusinessRuleException;
 import org.example.miniraporkayit.dto.response.RaporTuruResponseDto;
 import org.example.miniraporkayit.entity.AnaRaporTuruEntity;
 import org.example.miniraporkayit.entity.RaporTuruEntity;
 import org.example.miniraporkayit.repository.RaporTuruRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.UUID;
@@ -29,12 +30,12 @@ public class RaporTuruService {
 
     public RaporTuruEntity entityBul(UUID id) {
         return raporTuruRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Rapor türü bulunamadı."));
+                .orElseThrow(() -> BusinessRuleException.dogrulama(ExceptionCodeConstants.GECERSIZ_RAPOR_TURU, MessageConstants.GECERSIZ_RAPOR_TURU));
     }
 
     public void uyumlulukDogrula(RaporTuruEntity raporTuru, AnaRaporTuruEntity anaRaporTuru) {
         if (!raporTuru.getAnaRaporTuruId().getId().equals(anaRaporTuru.getId())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Seçilen rapor türü, ana rapor türüyle eşleşmiyor.");
+            throw BusinessRuleException.dogrulama(ExceptionCodeConstants.RAPOR_TURU_ANA_TUR_UYUMSUZ, MessageConstants.RAPOR_TURU_ANA_TUR_UYUMSUZ);
         }
     }
 }

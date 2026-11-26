@@ -1,39 +1,42 @@
 package org.example.miniraporkayit.service;
+import org.example.miniraporkayit.constant.ExceptionCodeConstants;
+import org.example.miniraporkayit.constant.MessageConstants;
 
 import org.example.miniraporkayit.entity.RaporKayitEntity;
 import org.example.miniraporkayit.enumeration.DurumEnum;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ProblemDetail;
+import org.example.miniraporkayit.exception.BusinessRuleException;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
-import org.example.miniraporkayit.constant.MessageConstants;
+
 
 @Service
 public class RaporKayitDurumService {
 
-    public void guncellenebilirOldugunuDogrula(
-            RaporKayitEntity raporKayit) {
-
+    public void guncellenebilirOldugunuDogrula(RaporKayitEntity raporKayit) {
         if (raporKayit.getDurum() != DurumEnum.KAYITLI) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    MessageConstants.DURUM_GECISI_HATASI
-            );
+            throw BusinessRuleException.cakisma(ExceptionCodeConstants.RAPOR_GUNCELLEME_DURUMU_UYGUN_DEGIL, MessageConstants.RAPOR_GUNCELLEME_DURUMU_UYGUN_DEGIL);
         }
     }
 
-    public void durumGecisiniUygula(
-            RaporKayitEntity raporKayit,
-            DurumEnum hedefDurum) {
+    public void iptalEdilebilirOldugunuDogrula(RaporKayitEntity raporKayit) {
+        if (raporKayit.getDurum() != DurumEnum.KAYITLI) {
+            throw BusinessRuleException.cakisma(ExceptionCodeConstants.RAPOR_IPTAL_DURUMU_UYGUN_DEGIL, MessageConstants.RAPOR_IPTAL_DURUMU_UYGUN_DEGIL);
+        }
+    }
 
-        boolean izinli = raporKayit.getDurum() == DurumEnum.KAYITLI
-                && hedefDurum != DurumEnum.KAYITLI;
+    public void durumGecisiniUygula(RaporKayitEntity raporKayit, DurumEnum hedefDurum) {
+        DurumEnum mevcutDurum = raporKayit.getDurum();
+
+        boolean izinli = switch (hedefDurum) {
+            case CEVAPLANDI, IPTAL ->
+                    mevcutDurum == DurumEnum.KAYITLI;
+
+            case TAHAKKUK_KESILDI -> mevcutDurum == DurumEnum.KAYITLI;
+
+            default -> false;
+        };
 
         if (!izinli) {
-            ProblemDetail problem = ProblemDetail.forStatusAndDetail(
-                    HttpStatus.INTERNAL_SERVER_ERROR,
-                    MessageConstants.BEKLENMEYEN_HATA
-            );
+            throw BusinessRuleException.cakisma(ExceptionCodeConstants.GECERSIZ_DURUM_GECISI, MessageConstants.GECERSIZ_DURUM_GECISI);
         }
 
         raporKayit.setDurum(hedefDurum);

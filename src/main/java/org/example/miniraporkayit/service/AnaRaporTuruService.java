@@ -1,13 +1,13 @@
 package org.example.miniraporkayit.service;
-
+import org.example.miniraporkayit.constant.ExceptionCodeConstants;
+import org.example.miniraporkayit.constant.MessageConstants;
 import lombok.RequiredArgsConstructor;
+import org.example.miniraporkayit.exception.BusinessRuleException;
 import org.example.miniraporkayit.dto.response.AnaRaporTuruResponseDto;
 import org.example.miniraporkayit.entity.AnaRaporTuruEntity;
 import org.example.miniraporkayit.repository.AnaRaporTuruRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.UUID;
@@ -28,6 +28,6 @@ public class AnaRaporTuruService {
 
     public AnaRaporTuruEntity entityBul(UUID id) {
         return anaRaporTuruRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ana rapor türü bulunamadı."));
+                .orElseThrow(() -> BusinessRuleException.dogrulama(ExceptionCodeConstants.GECERSIZ_ANA_RAPOR_TURU, MessageConstants.GECERSIZ_ANA_RAPOR_TURU));
     }
 }

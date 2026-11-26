@@ -17,16 +17,17 @@ public class SwaggerConstants {
 
     public final String EKLE_SUMMARY = "Rapor Oluştur";
     public final String EKLE_DESC = "Kimlik tablosunda kayıtlı olan VKN veya TCKN üzerinden "
-                    + "kimlik bilgilerini doğrular ve yeni rapor kaydı oluşturur. "
-                    + "Yeni kimlik kaydı oluşturulmaz.";
+            + "kimlik bilgilerini doğrular ve yeni rapor kaydı oluşturur. "
+            + "Yeni kimlik kaydı oluşturulmaz.";
 
     public final String EKLE_201 = "Rapor başarıyla oluşturuldu.";
 
-    public final String EKLE_400 = "Geçersiz rapor bilgileri veya iş kuralı ihlali.";
+    public final String EKLE_400 = "Geçersiz rapor bilgileri veya referans seçimi.";
+    public final String EKLE_401 = "Oturum açmanız gerekiyor.";
 
-    public final String EKLE_404 = "Belirtilen kimlik veya referans kaydı bulunamadı.";
+    public final String EKLE_404 = "Belirtilen kimlik kaydı bulunamadı.";
 
-    public final String EKLE_409 = "Rapor oluşturulurken kayıt çakışması oluştu.";
+    public final String EKLE_409 = "Benzersiz kayıt alanı çakışması oluştu.";
 
     public final String GORUNTULE_SUMMARY = "Rapor Detayını Görüntüle";
     public final String GORUNTULE_DESC = "Belirtilen rapor kaydının detaylarını getirir.";
@@ -39,8 +40,8 @@ public class SwaggerConstants {
                     + "Kimlik bilgileri mevcut kimlik kayıtlarından alınır; "
                     + "kimlik tablosunda yeni kişi oluşturulmaz veya mevcut kişi değiştirilmez.";
     public final String GUNCELLE_200 = "Rapor başarıyla güncellendi.";
-    public final String GUNCELLE_400 = "Geçersiz güncelleme bilgileri veya iş kuralı ihlali.";
-    public final String GUNCELLE_404 = "Güncellenecek rapor, kimlik veya referans kaydı bulunamadı.";
+    public final String GUNCELLE_400 = "Geçersiz güncelleme bilgileri veya referans seçimi.";
+    public final String GUNCELLE_404 = "Güncellenecek rapor veya kimlik kaydı bulunamadı.";
     public final String GUNCELLE_409 = "Rapor mevcut durumunda güncellenemez.";
 
     public final String CEVAP_SUMMARY = "Rapor Cevap Kaydı Oluştur";
@@ -59,6 +60,7 @@ public class SwaggerConstants {
             "Yalnızca KAYITLI durumundaki raporları iptal eder. "
                     + "İptal edilen raporun durumu IPTAL olarak güncellenir.";
     public final String IPTAL_204 = "Rapor başarıyla iptal edildi.";
+    public final String IPTAL_400 = "Geçersiz rapor kimliği veya istek parametresi.";
     public final String IPTAL_404 = "İptal edilecek rapor bulunamadı.";
     public final String IPTAL_409 = "Rapor mevcut durumunda iptal edilemez.";
 
@@ -69,6 +71,7 @@ public class SwaggerConstants {
                     + "bir defaya mahsus tahakkuk fiş numarası üretir "
                     + "ve rapor durumunu TAHAKKUK_KESILDI yapar.";
     public final String TAHAKKUK_200 = "Tahakkuk başarıyla kesildi.";
+    public final String TAHAKKUK_400 = "Geçersiz rapor kimliği veya istek parametresi.";
     public final String TAHAKKUK_404 = "Tahakkuk kesilecek rapor bulunamadı.";
     public final String TAHAKKUK_409 =
             "Rapor tahakkuk işlemi için uygun durumda değil "
@@ -87,7 +90,4 @@ public class SwaggerConstants {
     public final String KIMLIK_SORGULA_200 = "Kimlik bilgileri başarıyla getirildi.";
     public final String KIMLIK_SORGULA_400 = "Geçersiz veya eksik VKN/TCKN bilgisi.";
     public final String KIMLIK_SORGULA_404 = "Girilen kimlik numarasına ait kayıt bulunamadı.";
-    public final String KIMLIK_SORGULA_409 =
-            "Girilen kimlik numaraları aynı kayıtla eşleşmiyor "
-                    + "veya kimlik verilerinde tutarsızlık var.";
 }

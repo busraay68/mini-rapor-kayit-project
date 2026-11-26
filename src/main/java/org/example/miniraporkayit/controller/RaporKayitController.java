@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.miniraporkayit.constant.ApiConstants;
 import org.example.miniraporkayit.constant.SwaggerConstants;
+import org.example.miniraporkayit.constant.RaporConstants;
 import org.example.miniraporkayit.dto.request.*;
 import org.example.miniraporkayit.dto.response.*;
 import org.example.miniraporkayit.service.RaporKayitService;
@@ -20,7 +21,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.UUID;
-@CrossOrigin(origins = "http://localhost:4200")
+@CrossOrigin(origins = ApiConstants.CORS_ORIGIN)
 @RestController
 @RequestMapping(ApiConstants.API_BASE_URL + ApiConstants.RAPORLAR)
 @RequiredArgsConstructor
@@ -36,7 +37,7 @@ public class RaporKayitController {
     })
     public ResponseEntity<Page<RaporSorguResponseDto>> raporlariSorgula(
             @Valid @ParameterObject @ModelAttribute RaporSorguRequestDto request,
-            @ParameterObject @PageableDefault(size = 10, sort = "duzenlemeTarihi", direction = Sort.Direction.DESC) Pageable pageable) {
+            @ParameterObject @PageableDefault(size = 10, sort = RaporConstants.RAPOR_SIRALAMA_ALANI, direction = Sort.Direction.DESC) Pageable pageable) {
         return ResponseEntity.ok(raporKayitService.raporlariSorgula(request, pageable));
     }
 
@@ -45,15 +46,17 @@ public class RaporKayitController {
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = SwaggerConstants.EKLE_201),
             @ApiResponse(responseCode = "400", description = SwaggerConstants.EKLE_400),
-            @ApiResponse(responseCode = "404", description = SwaggerConstants.EKLE_404)
+            @ApiResponse(responseCode = "401", description = SwaggerConstants.EKLE_401),
+            @ApiResponse(responseCode = "404", description = SwaggerConstants.EKLE_404),
+            @ApiResponse(responseCode = "409", description = SwaggerConstants.EKLE_409)
     })
     public ResponseEntity<RaporKayitResponseDto> raporEkle(
             @Valid @RequestBody RaporKayitRequestDto request,
-            @SessionAttribute("kullaniciId") UUID kullaniciId) {
+            @SessionAttribute(name = ApiConstants.OTURUM_KULLANICI_ID, required = false) UUID kullaniciId) {
         return ResponseEntity.status(HttpStatus.CREATED).body(raporKayitService.raporEkle(request, kullaniciId));
     }
 
-    @GetMapping("/{id}")
+    @GetMapping(ApiConstants.RAPOR_ID)
     @Operation(summary = SwaggerConstants.GORUNTULE_SUMMARY, description = SwaggerConstants.GORUNTULE_DESC)
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = SwaggerConstants.GORUNTULE_200),
@@ -63,7 +66,7 @@ public class RaporKayitController {
         return ResponseEntity.ok(raporKayitService.raporGoruntule(id));
     }
 
-    @PutMapping("/{id}")
+    @PutMapping(ApiConstants.RAPOR_ID)
     @Operation(summary = SwaggerConstants.GUNCELLE_SUMMARY, description = SwaggerConstants.GUNCELLE_DESC)
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = SwaggerConstants.GUNCELLE_200),
@@ -76,7 +79,7 @@ public class RaporKayitController {
         return ResponseEntity.ok(raporKayitService.raporGuncelle(id, request));
     }
 
-    @PostMapping("/{id}/cevap")
+    @PostMapping(ApiConstants.RAPOR_CEVAP)
     @Operation(summary = SwaggerConstants.CEVAP_SUMMARY, description = SwaggerConstants.CEVAP_DESC)
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = SwaggerConstants.CEVAP_201),
@@ -89,10 +92,11 @@ public class RaporKayitController {
         return ResponseEntity.status(HttpStatus.CREATED).body(raporKayitService.cevapKayit(id, request));
     }
 
-    @PatchMapping("/{id}/iptal")
+    @PatchMapping(ApiConstants.RAPOR_IPTAL)
     @Operation(summary = SwaggerConstants.IPTAL_SUMMARY, description = SwaggerConstants.IPTAL_DESC)
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = SwaggerConstants.IPTAL_204),
+            @ApiResponse(responseCode = "400", description = SwaggerConstants.IPTAL_400),
             @ApiResponse(responseCode = "404", description = SwaggerConstants.IPTAL_404),
             @ApiResponse(responseCode = "409", description = SwaggerConstants.IPTAL_409)
     })
@@ -101,10 +105,11 @@ public class RaporKayitController {
         return ResponseEntity.noContent().build();
     }
 
-    @PostMapping("/{id}/tahakkuk")
+    @PostMapping(ApiConstants.RAPOR_TAHAKKUK)
     @Operation(summary = SwaggerConstants.TAHAKKUK_SUMMARY, description = SwaggerConstants.TAHAKKUK_DESC)
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = SwaggerConstants.TAHAKKUK_200),
+            @ApiResponse(responseCode = "400", description = SwaggerConstants.TAHAKKUK_400),
             @ApiResponse(responseCode = "404", description = SwaggerConstants.TAHAKKUK_404),
             @ApiResponse(responseCode = "409", description = SwaggerConstants.TAHAKKUK_409)
     })

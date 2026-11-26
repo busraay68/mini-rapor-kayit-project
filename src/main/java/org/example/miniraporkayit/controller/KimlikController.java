@@ -13,6 +13,7 @@ import org.example.miniraporkayit.dto.request.KimlikRequestDto;
 import org.example.miniraporkayit.dto.response.KimlikResponseDto;
 import org.example.miniraporkayit.service.KimlikService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -26,21 +27,16 @@ public class KimlikController {
     private final KimlikService kimlikService;
 
     @GetMapping(ApiConstants.SORGULA)
-    @Operation(
-            summary = SwaggerConstants.KIMLIK_SORGULA_SUMMARY,
-            description = SwaggerConstants.KIMLIK_SORGULA_DESC
-    )
-    @ApiResponses({
+    @Operation(summary = SwaggerConstants.KIMLIK_SORGULA_SUMMARY,
+            description = SwaggerConstants.KIMLIK_SORGULA_DESC)
+    @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = SwaggerConstants.KIMLIK_SORGULA_200),
             @ApiResponse(responseCode = "400", description = SwaggerConstants.KIMLIK_SORGULA_400),
-            @ApiResponse(responseCode = "404", description = SwaggerConstants.KIMLIK_SORGULA_404),
-            @ApiResponse(responseCode = "409", description = SwaggerConstants.KIMLIK_SORGULA_409)
+            @ApiResponse(responseCode = "404", description = SwaggerConstants.KIMLIK_SORGULA_404)
     })
-    public ResponseEntity<KimlikResponseDto> sorgula(
-            @ParameterObject @Valid KimlikRequestDto request) {
+    public ResponseEntity<KimlikResponseDto> sorgula(@ParameterObject @Valid @ModelAttribute KimlikRequestDto request) {
 
-        return ResponseEntity.ok(
-                kimlikService.getUnvanByKimlikNo(request)
-        );
+        KimlikResponseDto response = kimlikService.getUnvanByKimlikNo(request);
+        return ResponseEntity.ok(response);
     }
 }
