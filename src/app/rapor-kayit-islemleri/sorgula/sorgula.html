@@ -163,7 +163,20 @@
                   {{ kayit.duzenlemeTarihi | date: 'dd.MM.yyyy' }}
                 }
                 @case ('Durum') {
-                  <p-tag [value]="durumYaz(kayit)" [severity]="durumRengi(kayit)" />
+                  <div class="flex justify-content-center">
+                    <p-button
+                      [label]="durumYaz(kayit)"
+                      [severity]="durumRengi(kayit)"
+                      [rounded]="true"
+                      size="small"
+                      [style]="{
+                                 'pointer-events': 'none',
+                                 'white-space': 'nowrap',
+                                 'min-width': '135px',
+                                 'justify-content': 'center'
+                      }"
+                    />
+                  </div>
                 }
                 @default {
                   {{ hucreDegeri(kayit, sutun) }}

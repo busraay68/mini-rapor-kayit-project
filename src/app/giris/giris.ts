@@ -6,6 +6,7 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { RaporKayitApiService } from '../rapor-kayit-api.service';
 import { HttpErrorResponse } from '@angular/common/http';
+import { apiHataMesaji } from '../shared/rapor-yardimcilari';
 
 @Component({
   selector: 'app-giris',
@@ -50,10 +51,7 @@ export class GirisComponent implements OnInit {
         this.messages.add({
           severity: 'error',
           summary: 'Giriş başarısız',
-          detail:
-            error.status === 401
-              ? 'Kullanıcı kodu veya şifre hatalı.'
-              : error.error?.detail || 'Giriş yapılamadı.',
+          detail: error.status === 401 ? 'Kullanıcı kodu veya şifre hatalı.' : apiHataMesaji(error),
         });
         this.cdr.markForCheck();
       },

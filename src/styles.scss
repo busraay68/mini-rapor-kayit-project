@@ -464,4 +464,18 @@ button:disabled {
   color: #dc2626;
   font-size: 0.8rem;
   line-height: 1.4;
+
+.field input.ng-invalid.ng-touched,
+.field textarea.ng-invalid.ng-touched,
+.field .p-select.ng-invalid.ng-touched,
+.field p-datepicker.ng-invalid.ng-touched .p-inputtext {
+  border-color: #dc2626;
+}
+
+.field input.ng-invalid.ng-touched:focus,
+.field textarea.ng-invalid.ng-touched:focus,
+.field .p-select.ng-invalid.ng-touched.p-focus {
+  box-shadow: 0 0 0 3px rgb(220 38 38 / 12%);
+}
+
 }

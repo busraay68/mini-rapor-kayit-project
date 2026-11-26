@@ -14,7 +14,6 @@ import {
   basariMesaji,
   bugununTarihi,
   islemHatasi,
-  sunucuAlanHatalari,
   tarihGecerliMi,
 } from '../../shared/rapor-yardimcilari';
 
@@ -119,7 +118,7 @@ export class CevapKaydiComponent implements OnInit {
           },
           error: (e: HttpErrorResponse) => {
             this.yukleniyor = false;
-            if (!sunucuAlanHatalari(this.form, e)) islemHatasi(this.messages, e);
+            islemHatasi(this.messages, e, this.form);
             this.cdr.markForCheck();
           },
         });

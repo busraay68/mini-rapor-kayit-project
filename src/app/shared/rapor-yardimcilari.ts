@@ -45,8 +45,12 @@ export function tarihGecerliMi(tarih: string): boolean {
 export function alanHatasi(control: AbstractControl, varsayilan: string): string {
   if (!control.touched && !control.dirty) return '';
   if (control.getError('server')) return String(control.getError('server'));
+  if (control.hasError('required')) return varsayilan;
   if (control.hasError('tckn')) return 'Geçerli bir T.C. Kimlik Numarası giriniz.';
-  if (control.hasError('pattern')) return 'Vergi Kimlik No 10 rakamdan oluşmalıdır.';
+  if (control.hasError('pattern'))
+    return varsayilan.includes('Vergi Kimlik No')
+      ? 'Vergi Kimlik No 10 rakamdan oluşmalıdır.'
+      : varsayilan;
   if (control.hasError('gecersizTarih')) return 'Geçerli bir tarih giriniz.';
   if (control.hasError('gelecekTarih')) return 'Tarih gelecekte olamaz.';
   if (control.hasError('tarihAraligi')) return 'Rapor tarihi düzenleme tarihinden sonra olamaz.';
@@ -55,20 +59,53 @@ export function alanHatasi(control: AbstractControl, varsayilan: string): string
   return control.invalid ? varsayilan : '';
 }
 
+export interface ApiProblem {
+  type?: string;
+  title?: string;
+  status?: number;
+  detail?: string;
+  instance?: string;
+  kod?: string;
+  alanHatalari?: Record<string, string>;
+  mesaj?: string;
+  message?: string;
+}
+
+function problemGovdesi(error: HttpErrorResponse): ApiProblem {
+  return error.error && typeof error.error === 'object' && !Array.isArray(error.error)
+    ? (error.error as ApiProblem)
+    : {};
+}
+
+export function apiHataMesaji(error: HttpErrorResponse): string {
+  if (error.status === 0) return 'Sunucuya bağlanılamadı. Ağ bağlantınızı kontrol ediniz.';
+  if (error.status === 401) return 'Oturum sona erdi. Yeniden giriş yapınız.';
+  if (error.status === 403) return 'Bu işlemi yapmaya yetkiniz yok.';
+  if (error.status >= 500)
+    return 'Sunucuda beklenmeyen bir hata oluştu. Daha sonra tekrar deneyiniz.';
+  const body = problemGovdesi(error);
+  const detail = body.detail ?? body.mesaj ?? body.message;
+  if (typeof detail === 'string' && detail.trim()) return detail;
+  if (error.status === 404) return 'İstenen kayıt bulunamadı.';
+  if (error.status === 409) return 'İşlem mevcut kayıt durumu ile çakışıyor.';
+  if (error.status === 400) return 'Gönderilen bilgileri kontrol ediniz.';
+  return `İşlem başarısız (HTTP ${error.status}).`;
+}
+
+const ALAN_ESLEMESI: Record<string, string> = {
+  duzenlemeTarihiBaslangic: 'baslangicTarihi',
+  duzenlemeTarihiBitis: 'bitisTarihi',
+};
+
 export function sunucuAlanHatalari(form: AbstractControl, error: HttpErrorResponse): boolean {
-  const alanlar: unknown = error.error?.alanHatalari;
+  const alanlar = problemGovdesi(error).alanHatalari;
   if (!alanlar || typeof alanlar !== 'object' || Array.isArray(alanlar)) return false;
   let bulundu = false;
   for (const [alan, mesaj] of Object.entries(alanlar)) {
-    const isim =
-      alan === 'duzenlemeTarihiBaslangic'
-        ? 'baslangicTarihi'
-        : alan === 'duzenlemeTarihiBitis'
-          ? 'bitisTarihi'
-          : alan;
-    const kontrol = form.get(isim);
+    if (typeof mesaj !== 'string' || !mesaj.trim()) continue;
+    const kontrol = form.get(ALAN_ESLEMESI[alan] ?? alan);
     if (!kontrol) continue;
-    kontrol.setErrors({ ...kontrol.errors, server: String(mesaj) });
+    kontrol.setErrors({ ...kontrol.errors, server: mesaj });
     kontrol.markAsTouched();
     bulundu = true;
   }
@@ -81,16 +118,7 @@ export function islemHatasi(
   form?: AbstractControl,
 ): void {
   if (form && sunucuAlanHatalari(form, error)) return;
-  const mesaj =
-    error.status === 0
-      ? 'Sunucuya bağlanılamadı.'
-      : error.status === 401
-        ? 'Oturum sona erdi. Yeniden giriş yapınız.'
-        : error.error?.detail ||
-          error.error?.mesaj ||
-          error.error?.message ||
-          `İşlem başarısız (HTTP ${error.status}).`;
-  messages.add({ severity: 'error', summary: 'Hata', detail: String(mesaj) });
+  messages.add({ severity: 'error', summary: 'Hata', detail: apiHataMesaji(error) });
 }
 
 export function basariMesaji(messages: MessageService, mesaj: string): void {

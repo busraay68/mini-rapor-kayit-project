@@ -19,8 +19,8 @@ import {
 import {
   alanHatasi,
   bugununTarihi,
+  apiHataMesaji,
   islemHatasi,
-  sunucuAlanHatalari,
   tarihGecerliMi,
   tcknDogrula,
 } from '../../shared/rapor-yardimcilari';
@@ -161,7 +161,7 @@ export class RaporFormComponent implements OnInit {
                 hata:
                   e.status === 404
                     ? 'Kimlik kaydı bulunamadı. Yeni kişi eklenemez.'
-                    : e.error?.detail || 'Kimlik bilgileri alınamadı.',
+                    : apiHataMesaji(e),
               }),
             ),
           );
@@ -245,6 +245,7 @@ export class RaporFormComponent implements OnInit {
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({
               next: (kimlik) => {
+                // Kullanıcı numarayı değiştirdiyse eski sorgu sonucu formu ezmesin.
                 if (this.form.controls[arananAlan].value !== arananNumara) return;
                 this.kimlikBilgisiniDoldur(kimlik);
                 this.kimlikHatasi = this.kimlikDogrulandi
@@ -330,7 +331,7 @@ export class RaporFormComponent implements OnInit {
   }
 
   sunucuHatasi(e: HttpErrorResponse): void {
-    if (!sunucuAlanHatalari(this.form, e)) islemHatasi(this.messages, e);
+    islemHatasi(this.messages, e, this.form);
     this.cdr.markForCheck();
   }
 }
