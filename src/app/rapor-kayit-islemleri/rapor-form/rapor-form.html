@@ -1,10 +1,10 @@
 @if (!hazir) {
-  <p>Form bilgileri yükleniyor…</p>
+  <p>{{ (yuklemeHatasi ? 'page.referencesUnavailable' : 'page.loadingForm') | translate }}</p>
 } @else {
   <div class="grid m-0" [formGroup]="form">
     @for (alan of alanlar; track alan.ad) {
       <div [class]="alan.genis ? 'field col-12' : 'field col-12 md:col-6'">
-        <label [for]="alan.ad">{{ alan.etiket }}{{ alan.zorunlu ? ' *' : '' }}</label>
+        <label [for]="alan.ad">{{ alan.etiket | translate }}{{ alan.zorunlu ? ' *' : '' }}</label>
         @switch (alan.tur) {
           @case ('metin') {
             <input
@@ -33,9 +33,9 @@
               [optionLabel]="alan.ad === 'vergiKoduId' ? 'etiket' : 'ad'"
               optionValue="id"
               [placeholder]="
-                alan.ad === 'raporTuruId' && !form.controls.anaRaporTuruId.value
-                  ? 'Rapor türünü seçiniz'
-                  : alan.etiket + ' seçiniz'
+                alan.ad === 'raporTuruId'
+                  ? ('placeholder.selectReportType' | translate)
+                  : ('placeholder.selectField' | translate: { field: (alan.etiket | translate) })
               "
               [filter]="alan.ad === 'vergiKoduId'"
               appendTo="body"
@@ -48,11 +48,13 @@
               [formControl]="form.controls[alan.ad]"
               dataType="string"
               dateFormat="yy-mm-dd"
+              [placeholder]="'placeholder.isoDate' | translate"
               [showIcon]="true"
               [readonlyInput]="false"
               [maxDate]="bugun"
               appendTo="body"
               styleClass="w-full"
+              inputStyleClass="w-full"
             />
           }
           @case ('aciklama') {

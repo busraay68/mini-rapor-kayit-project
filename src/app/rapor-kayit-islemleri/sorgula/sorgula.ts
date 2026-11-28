@@ -1,4 +1,5 @@
-import { ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ChangeDetectorRef, Component, DestroyRef, OnInit, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -11,7 +12,8 @@ import { SelectModule } from 'primeng/select';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { TagModule } from 'primeng/tag';
-import { of, switchMap, tap } from 'rxjs';
+import { DatePickerModule } from 'primeng/datepicker';
+import { catchError, merge, of, switchMap, tap } from 'rxjs';
 import {
   Durum,
   RaporKaydi,
@@ -20,13 +22,14 @@ import {
   Sayfa,
 } from '../../rapor-kayit-api.service';
 import {
-  DURUM_ETIKETLERI,
+  DURUMLAR,
   alanHatasi,
   basariMesaji,
   bugununTarihi,
   islemHatasi,
-  tarihGecerliMi,
+  tarihDogrula,
   tcknDogrula,
+  vknDogrula,
 } from '../../shared/rapor-yardimcilari';
 import {
   RaporIslem,
@@ -34,22 +37,25 @@ import {
 } from '../rapor-islem-butonlari/rapor-islem-butonlari';
 
 type MetinFiltreAdi = 'raporKayitNo' | 'vergiKimlikNo' | 'tcKimlikNo';
-const SUTUN_ALANLARI: Record<string, keyof RaporKaydi> = {
-  'Rapor Kayıt No': 'raporKayitNo',
-  'Vergi Kimlik No': 'vergiKimlikNo',
-  'T.C. Kimlik No': 'tcKimlikNo',
-  Ünvan: 'unvan',
-  'Vergi Kodu': 'vergiKodu',
-  'Vergi Adı': 'vergiAdi',
-  'Ana Rapor Türü': 'anaRaporTuruAdi',
-  'Rapor Türü': 'raporTuruAdi',
-  'Tahakkuk Fiş No': 'tahakkukFisNo',
-};
+type Sutun =
+  | 'sec'
+  | 'raporKayitNo'
+  | 'vergiKimlikNo'
+  | 'tcKimlikNo'
+  | 'unvan'
+  | 'duzenlemeTarihi'
+  | 'vergiKodu'
+  | 'vergiAdi'
+  | 'anaRaporTuruAdi'
+  | 'raporTuruAdi'
+  | 'tahakkukFisNo'
+  | 'durum';
 
 @Component({
   selector: 'app-sorgula',
   standalone: true,
   imports: [
+    TranslatePipe,
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
@@ -59,11 +65,13 @@ const SUTUN_ALANLARI: Record<string, keyof RaporKaydi> = {
     ButtonModule,
     InputTextModule,
     TagModule,
+    DatePickerModule,
     RaporIslemButonlariComponent,
   ],
   templateUrl: './sorgula.html',
 })
 export class SorgulaComponent implements OnInit {
+  readonly translate = inject(TranslateService);
   private readonly fb = inject(FormBuilder);
   private readonly api = inject(RaporKayitApiService);
   private readonly route = inject(ActivatedRoute);
@@ -74,36 +82,59 @@ export class SorgulaComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly queryForm = this.fb.nonNullable.group({
-    raporKayitNo: [''],
-    vergiKimlikNo: ['', Validators.pattern(/^\d{10}$/)],
+    raporKayitNo: ['', Validators.maxLength(32)],
+    vergiKimlikNo: ['', vknDogrula],
     tcKimlikNo: ['', tcknDogrula],
-    baslangicTarihi: [''],
-    bitisTarihi: [''],
+    baslangicTarihi: ['', tarihDogrula],
+    bitisTarihi: ['', tarihDogrula],
     anaRaporTuruId: [''],
     raporTuruId: [''],
     durum: [''],
   });
   readonly metinFiltreleri: { ad: MetinFiltreAdi; etiket: string; uzunluk: number }[] = [
-    { ad: 'raporKayitNo', etiket: 'Rapor Kayıt No', uzunluk: 32 },
-    { ad: 'vergiKimlikNo', etiket: 'Vergi Kimlik No', uzunluk: 10 },
-    { ad: 'tcKimlikNo', etiket: 'T.C. Kimlik No', uzunluk: 11 },
+    { ad: 'raporKayitNo', etiket: 'field.raporKayitNo', uzunluk: 32 },
+    { ad: 'vergiKimlikNo', etiket: 'field.vergiKimlikNo', uzunluk: 10 },
+    { ad: 'tcKimlikNo', etiket: 'field.tcKimlikNo', uzunluk: 11 },
   ];
-  readonly durumlar = Object.entries(DURUM_ETIKETLERI).map(([value, label]) => ({ value, label }));
-  readonly durumEtiketleri = DURUM_ETIKETLERI;
-  readonly sutunlar = [
-    'Seç',
-    'Rapor Kayıt No',
-    'Vergi Kimlik No',
-    'T.C. Kimlik No',
-    'Ünvan',
-    'Düzenleme Tarihi',
-    'Vergi Kodu',
-    'Vergi Adı',
-    'Ana Rapor Türü',
-    'Rapor Türü',
-    'Tahakkuk Fiş No',
-    'Durum',
+  readonly durumSecenekleri = computed(() => {
+    this.translate.currentLang();
+    return DURUMLAR.map((value) => ({ value, label: this.translate.instant(`durum.${value}`) }));
+  });
+  readonly sutunSecenekleri = computed(() => {
+    this.translate.currentLang();
+    return this.sutunlar
+      .slice(1)
+      .map((value) => ({ value, label: this.translate.instant(`field.${value}`) }));
+  });
+  readonly sutunlar: Sutun[] = [
+    'sec',
+    'raporKayitNo',
+    'vergiKimlikNo',
+    'tcKimlikNo',
+    'unvan',
+    'duzenlemeTarihi',
+    'vergiKodu',
+    'vergiAdi',
+    'anaRaporTuruAdi',
+    'raporTuruAdi',
+    'tahakkukFisNo',
+    'durum',
   ];
+
+  readonly sutunGenislikleri: Record<Sutun, string> = {
+    sec: '4.5rem',
+    raporKayitNo: '12rem',
+    vergiKimlikNo: '14rem',
+    tcKimlikNo: '15rem',
+    unvan: '18rem',
+    duzenlemeTarihi: '12rem',
+    vergiKodu: '10rem',
+    vergiAdi: '15rem',
+    anaRaporTuruAdi: '16rem',
+    raporTuruAdi: '15rem',
+    tahakkukFisNo: '17rem',
+    durum: '16rem',
+  };
 
   anaTurListesi: Referans[] = [];
   raporTurleri: Referans[] = [];
@@ -116,10 +147,21 @@ export class SorgulaComponent implements OnInit {
   readonly sayfaBoyutlari = [10, 25, 50, 100];
   yukleniyor = false;
   sorgulandi = false;
+  sorguHatasi = false;
   tarihHatasi = '';
   readonly bugun = bugununTarihi();
+  readonly bugunDate = new Date();
 
   ngOnInit(): void {
+    merge(
+      this.queryForm.controls.baslangicTarihi.valueChanges,
+      this.queryForm.controls.bitisTarihi.valueChanges,
+    )
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.tarihHatasi = '';
+        this.cdr.markForCheck();
+      });
     this.queryForm.controls.raporTuruId.disable({ emitEvent: false });
     this.queryForm.controls.anaRaporTuruId.valueChanges
       .pipe(
@@ -128,7 +170,16 @@ export class SorgulaComponent implements OnInit {
           this.queryForm.controls.raporTuruId.reset('', { emitEvent: false });
           this.queryForm.controls.raporTuruId.disable({ emitEvent: false });
         }),
-        switchMap((id) => (id ? this.api.raporTurleri(id) : of([] as Referans[]))),
+        switchMap((id) =>
+          id
+            ? this.api.raporTurleri(id).pipe(
+                catchError((e: HttpErrorResponse) => {
+                  islemHatasi(this.messages, e, this.translate);
+                  return of([] as Referans[]);
+                }),
+              )
+            : of([] as Referans[]),
+        ),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
@@ -139,7 +190,7 @@ export class SorgulaComponent implements OnInit {
           }
           this.cdr.markForCheck();
         },
-        error: (e: HttpErrorResponse) => islemHatasi(this.messages, e),
+        error: (e: HttpErrorResponse) => islemHatasi(this.messages, e, this.translate),
       });
 
     this.api.anaTurler().subscribe({
@@ -147,7 +198,7 @@ export class SorgulaComponent implements OnInit {
         this.anaTurListesi = turler;
         this.cdr.markForCheck();
       },
-      error: (e: HttpErrorResponse) => islemHatasi(this.messages, e),
+      error: (e: HttpErrorResponse) => islemHatasi(this.messages, e, this.translate),
     });
     const raporKayitNo = this.route.snapshot.queryParamMap.get('raporKayitNo');
     if (raporKayitNo) {
@@ -157,13 +208,15 @@ export class SorgulaComponent implements OnInit {
   }
 
   alanHatasi(ad: MetinFiltreAdi): string {
-    const varsayilan =
-      ad === 'tcKimlikNo'
-        ? 'Geçerli bir T.C. Kimlik Numarası giriniz.'
-        : ad === 'vergiKimlikNo'
-          ? 'Vergi Kimlik No 10 haneli olmalıdır.'
-          : '';
-    return alanHatasi(this.queryForm.controls[ad], varsayilan);
+    return alanHatasi(this.queryForm.controls[ad], `field.${ad}`, this.translate);
+  }
+
+  secimHatasi(ad: 'anaRaporTuruId' | 'raporTuruId' | 'durum'): string {
+    return alanHatasi(this.queryForm.controls[ad], `field.${ad}`, this.translate);
+  }
+
+  tarihAlanHatasi(ad: 'baslangicTarihi' | 'bitisTarihi'): string {
+    return alanHatasi(this.queryForm.controls[ad], `field.${ad}`, this.translate);
   }
 
   sorgula(sayfa = 0): void {
@@ -171,18 +224,14 @@ export class SorgulaComponent implements OnInit {
     this.tarihHatasi = '';
     if (this.queryForm.invalid) return;
     const deger = this.queryForm.getRawValue();
-    const tarihler = [deger.baslangicTarihi, deger.bitisTarihi].filter(Boolean);
-    if (tarihler.some((t) => !tarihGecerliMi(t) || t > bugununTarihi())) {
-      this.tarihHatasi = 'Geçerli ve gelecekte olmayan tarihler giriniz.';
-      return;
-    }
     if (deger.baslangicTarihi && deger.bitisTarihi && deger.baslangicTarihi > deger.bitisTarihi) {
-      this.tarihHatasi = 'Başlangıç tarihi bitiş tarihinden sonra olamaz.';
+      this.tarihHatasi = 'validation.dateOrder';
       return;
     }
 
     this.seciliKayit = null;
     this.sorgulandi = true;
+    this.sorguHatasi = false;
     this.yukleniyor = true;
     this.sonuc = null;
     this.api
@@ -218,7 +267,8 @@ export class SorgulaComponent implements OnInit {
         },
         error: (e: HttpErrorResponse) => {
           this.yukleniyor = false;
-          islemHatasi(this.messages, e, this.queryForm);
+          this.sorguHatasi = true;
+          islemHatasi(this.messages, e, this.translate, this.queryForm);
           this.cdr.markForCheck();
         },
       });
@@ -231,23 +281,25 @@ export class SorgulaComponent implements OnInit {
     this.seciliKayit = null;
     this.sonuc = null;
     this.sorgulandi = false;
+    this.sorguHatasi = false;
   }
 
   boyutDegistir(deger: number): void {
     this.sayfaBoyutu = Number(deger);
     this.sorgula();
   }
-  sutunDegistir(liste: string[]): void {
-    this.gorunenSutunlar = new Set(['Seç', ...liste]);
+  sutunDegistir(liste: Sutun[]): void {
+    this.gorunenSutunlar = new Set(['sec', ...liste]);
   }
-  hucreDegeri(kayit: RaporKaydi, sutun: string): string {
-    const alan = SUTUN_ALANLARI[sutun];
-    return alan ? String(kayit[alan] ?? '—') : '—';
+  hucreDegeri(kayit: RaporKaydi, sutun: Sutun): string {
+    return sutun !== 'sec' && sutun !== 'durum' && sutun !== 'duzenlemeTarihi'
+      ? String(kayit[sutun] ?? '—')
+      : '—';
   }
   durumYaz(kayit: RaporKaydi): string {
-    return DURUM_ETIKETLERI[kayit.durum];
+    return this.translate.instant(`durum.${kayit.durum}`);
   }
-  durumRengi(kayit: RaporKaydi): 'info' | 'success' | 'danger' | 'secondary' {
+  durumRengi(kayit: RaporKaydi): 'info' | 'success' | 'danger' | 'warn' {
     switch (kayit.durum) {
       case 'KAYITLI':
         return 'info';
@@ -256,7 +308,7 @@ export class SorgulaComponent implements OnInit {
       case 'IPTAL':
         return 'danger';
       case 'TAHAKKUK_KESILDI':
-        return 'secondary';
+        return 'warn';
     }
   }
 
@@ -287,21 +339,25 @@ export class SorgulaComponent implements OnInit {
 
   private iptalEt(kayit: RaporKaydi): void {
     this.confirm.confirm({
-      header: 'İptal Onayı',
-      message: `${kayit.raporKayitNo} numaralı rapor iptal edilsin mi?`,
-      acceptLabel: 'Evet',
-      rejectLabel: 'Hayır',
+      header: this.translate.instant('notice.cancelTitle'),
+      message: this.translate.instant('notice.cancelQuestion', { number: kayit.raporKayitNo }),
+      acceptLabel: this.translate.instant('common.yes'),
+      rejectLabel: this.translate.instant('common.no'),
       accept: () => {
         this.yukleniyor = true;
         this.api.iptalEt(kayit.id).subscribe({
           next: () => {
             this.yukleniyor = false;
-            basariMesaji(this.messages, 'Rapor kaydı iptal edildi.');
+            basariMesaji(
+              this.messages,
+              this.translate.instant('notice.cancelDone'),
+              this.translate,
+            );
             this.sorgula(this.sayfa);
           },
           error: (e: HttpErrorResponse) => {
             this.yukleniyor = false;
-            islemHatasi(this.messages, e);
+            islemHatasi(this.messages, e, this.translate);
             this.cdr.markForCheck();
           },
         });
@@ -311,21 +367,25 @@ export class SorgulaComponent implements OnInit {
 
   private tahakkukKes(kayit: RaporKaydi): void {
     this.confirm.confirm({
-      header: 'Tahakkuk Kes Onayı',
-      message: `${kayit.raporKayitNo} numaralı rapor için tahakkuk kesilsin mi?`,
-      acceptLabel: 'Evet',
-      rejectLabel: 'Hayır',
+      header: this.translate.instant('notice.assessmentTitle'),
+      message: this.translate.instant('notice.assessmentQuestion', { number: kayit.raporKayitNo }),
+      acceptLabel: this.translate.instant('common.yes'),
+      rejectLabel: this.translate.instant('common.no'),
       accept: () => {
         this.yukleniyor = true;
         this.api.tahakkukKes(kayit.id).subscribe({
           next: (sonuc) => {
             this.yukleniyor = false;
-            basariMesaji(this.messages, `Tahakkuk kesildi. Fiş No: ${sonuc.tahakkukFisNo}`);
+            basariMesaji(
+              this.messages,
+              this.translate.instant('notice.assessmentDone', { number: sonuc.tahakkukFisNo }),
+              this.translate,
+            );
             this.sorgula(this.sayfa);
           },
           error: (e: HttpErrorResponse) => {
             this.yukleniyor = false;
-            islemHatasi(this.messages, e);
+            islemHatasi(this.messages, e, this.translate);
             this.cdr.markForCheck();
           },
         });

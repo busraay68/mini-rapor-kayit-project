@@ -1,11 +1,16 @@
 <section class="panel form-page">
-  <h1 class="panel-title">Rapor Oluştur</h1>
+  <h1 class="panel-title">{{ 'page.create' | translate }}</h1>
   <form (submit)="$event.preventDefault(); kaydet()">
     <app-rapor-form />
     <div class="dialog-actions form-alt-actions">
-      <p-button label="Vazgeç" severity="secondary" [text]="true" (onClick)="vazgec()" />
       <p-button
-        label="Kaydet"
+        [label]="'common.cancel' | translate"
+        severity="secondary"
+        [text]="true"
+        (onClick)="vazgec()"
+      />
+      <p-button
+        [label]="'common.save' | translate"
         type="submit"
         icon="pi pi-save"
         [loading]="yukleniyor"

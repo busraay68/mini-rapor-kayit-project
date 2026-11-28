@@ -1,3 +1,4 @@
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ChangeDetectorRef, Component, OnInit, ViewChild, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -11,11 +12,12 @@ import { RaporFormComponent } from '../rapor-form/rapor-form';
 @Component({
   selector: 'app-guncelle',
   standalone: true,
-  imports: [RaporFormComponent, ButtonModule, InputTextModule],
+  imports: [TranslatePipe, RaporFormComponent, ButtonModule, InputTextModule],
   templateUrl: './guncelle.html',
 })
 export class GuncelleComponent implements OnInit {
   @ViewChild(RaporFormComponent) private editor!: RaporFormComponent;
+  private readonly translate = inject(TranslateService);
   private readonly api = inject(RaporKayitApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -37,8 +39,8 @@ export class GuncelleComponent implements OnInit {
         if (kayit.durum !== 'KAYITLI') {
           this.messages.add({
             severity: 'warn',
-            summary: 'Güncelleme',
-            detail: 'Yalnızca kayıtlı raporlar güncellenebilir.',
+            summary: this.translate.instant('notice.updateName'),
+            detail: this.translate.instant('notice.updateNotAllowed'),
           });
           this.vazgec();
           return;
@@ -47,7 +49,7 @@ export class GuncelleComponent implements OnInit {
         this.cdr.markForCheck();
       },
       error: (e: HttpErrorResponse) => {
-        islemHatasi(this.messages, e);
+        islemHatasi(this.messages, e, this.translate);
         this.vazgec();
       },
     });
@@ -57,16 +59,20 @@ export class GuncelleComponent implements OnInit {
     if (!this.kayit || this.yukleniyor || !this.editor.dogrula()) return;
     const id = this.kayit.id;
     this.confirm.confirm({
-      header: 'Güncelleme Onayı',
-      message: 'Seçili rapor kaydını güncellemek istiyor musunuz?',
-      acceptLabel: 'Evet',
-      rejectLabel: 'Hayır',
+      header: this.translate.instant('notice.updateTitle'),
+      message: this.translate.instant('notice.updateQuestion'),
+      acceptLabel: this.translate.instant('common.yes'),
+      rejectLabel: this.translate.instant('common.no'),
       accept: () => {
         this.yukleniyor = true;
         this.api.guncelle(id, this.editor.guncellemeDegeri()).subscribe({
           next: () => {
             this.yukleniyor = false;
-            basariMesaji(this.messages, 'Rapor kaydı başarıyla güncellendi.');
+            basariMesaji(
+              this.messages,
+              this.translate.instant('notice.updateDone'),
+              this.translate,
+            );
             void this.router.navigate(['/rapor-kayit-islemleri/sorgula'], {
               queryParams: { raporKayitNo: this.kayit?.raporKayitNo },
             });

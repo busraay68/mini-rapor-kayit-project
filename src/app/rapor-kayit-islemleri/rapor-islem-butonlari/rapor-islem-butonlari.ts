@@ -1,3 +1,4 @@
+import { TranslatePipe } from '@ngx-translate/core';
 import { Component, input, output } from '@angular/core';
 import { RaporKaydi } from '../../rapor-kayit-api.service';
 import { ButtonModule } from 'primeng/button';
@@ -6,7 +7,7 @@ export type RaporIslem = 'ekle' | 'tahakkuk' | 'cevap' | 'guncelle' | 'iptal' | 
   selector: 'app-rapor-islem-butonlari',
   standalone: true,
   templateUrl: './rapor-islem-butonlari.html',
-  imports: [ButtonModule],
+  imports: [TranslatePipe, ButtonModule],
 })
 export class RaporIslemButonlariComponent {
   readonly kayit = input<RaporKaydi | null>(null);

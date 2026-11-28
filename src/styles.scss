@@ -458,12 +458,13 @@ button:disabled {
   cursor: not-allowed;
 }
 
-// Form hata mesajları
+// Form hata mesajları (ng-invalid sınıfları ile alan altı uyarılar aynı seviyededir)
 .field small.text-red-500 {
   display: block;
   color: #dc2626;
   font-size: 0.8rem;
   line-height: 1.4;
+}
 
 .field input.ng-invalid.ng-touched,
 .field textarea.ng-invalid.ng-touched,
@@ -478,4 +479,16 @@ button:disabled {
   box-shadow: 0 0 0 3px rgb(220 38 38 / 12%);
 }
 
+/* Dil seçici: sayfa yerleşimini ve mevcut panel/toolbar boyutlarını değiştirmez. */
+.language-switch {
+  position: fixed;
+  top: 4px;
+  right: 16px;
+  z-index: 100;
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  background: #fff;
 }

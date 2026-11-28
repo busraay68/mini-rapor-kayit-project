@@ -1,29 +1,33 @@
 <div class="toolbar-actions flex flex-wrap gap-2 justify-content-end">
   <p-button
-    label="Yeni Kayıt"
+    [rounded]="true"
+    [label]="'action.new' | translate"
     icon="pi pi-plus"
     severity="success"
     [disabled]="yukleniyor()"
     (onClick)="islem.emit('ekle')"
   />
   <p-button
-    label="Tahakkuk Kes"
+    [rounded]="true"
+    [label]="'action.assessment' | translate"
     icon="pi pi-check-circle"
-    severity="secondary"
+    severity="warn"
     [outlined]="true"
     [disabled]="!tahakkukUygun || yukleniyor()"
     (onClick)="islem.emit('tahakkuk')"
   />
   <p-button
-    label="Cevap Kaydı"
+    [rounded]="true"
+    [label]="'action.response' | translate"
     icon="pi pi-file-edit"
-    severity="secondary"
+    severity="info"
     [outlined]="true"
     [disabled]="!cevapUygun || yukleniyor()"
     (onClick)="islem.emit('cevap')"
   />
   <p-button
-    label="Güncelle"
+    [rounded]="true"
+    [label]="'action.update' | translate"
     icon="pi pi-pencil"
     severity="secondary"
     [outlined]="true"
@@ -31,7 +35,8 @@
     (onClick)="islem.emit('guncelle')"
   />
   <p-button
-    label="İptal Et"
+    [rounded]="true"
+    [label]="'action.cancelReport' | translate"
     icon="pi pi-times-circle"
     severity="danger"
     [outlined]="true"
@@ -39,9 +44,10 @@
     (onClick)="islem.emit('iptal')"
   />
   <p-button
-    label="Görüntüle"
+    [rounded]="true"
+    [label]="'action.view' | translate"
     icon="pi pi-eye"
-    severity="secondary"
+    severity="contrast"
     [outlined]="true"
     [disabled]="!kayit() || yukleniyor()"
     (onClick)="islem.emit('goruntule')"

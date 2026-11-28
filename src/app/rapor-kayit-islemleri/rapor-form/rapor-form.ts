@@ -1,3 +1,4 @@
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ChangeDetectorRef, Component, DestroyRef, Input, OnInit, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -23,6 +24,8 @@ import {
   islemHatasi,
   tarihGecerliMi,
   tcknDogrula,
+  vknDogrula,
+  tarihDogrula,
 } from '../../shared/rapor-yardimcilari';
 
 type AlanAdi =
@@ -49,12 +52,20 @@ interface AlanTanim {
 @Component({
   selector: 'app-rapor-form',
   standalone: true,
-  imports: [ReactiveFormsModule, SelectModule, DatePickerModule, InputTextModule, TextareaModule],
+  imports: [
+    TranslatePipe,
+    ReactiveFormsModule,
+    SelectModule,
+    DatePickerModule,
+    InputTextModule,
+    TextareaModule,
+  ],
   templateUrl: './rapor-form.html',
 })
 export class RaporFormComponent implements OnInit {
   @Input() kayit: RaporKaydi | null = null;
 
+  private readonly translate = inject(TranslateService);
   private readonly fb = inject(FormBuilder);
   private readonly api = inject(RaporKayitApiService);
   private readonly messages = inject(MessageService);
@@ -62,36 +73,35 @@ export class RaporFormComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly form = this.fb.nonNullable.group({
-    vergiKimlikNo: ['', Validators.pattern(/^\d{10}$/)],
+    vergiKimlikNo: ['', vknDogrula],
     tcKimlikNo: ['', tcknDogrula],
-    unvan: ['', [Validators.required, Validators.maxLength(120)]],
+    unvan: ['', [Validators.required, Validators.maxLength(120), Validators.pattern(/\S/)]],
     vergiKoduId: ['', Validators.required],
     anaRaporTuruId: ['', Validators.required],
     raporTuruId: ['', Validators.required],
-    duzenlemeTarihi: ['', Validators.required],
-    raporTarihi: ['', Validators.required],
-    raporNumarasi: ['', [Validators.required, Validators.maxLength(50)]],
+    duzenlemeTarihi: ['', [Validators.required, tarihDogrula]],
+    raporTarihi: ['', [Validators.required, tarihDogrula]],
+    raporNumarasi: ['', [Validators.required, Validators.maxLength(50), Validators.pattern(/\S/)]],
     aciklama: ['', Validators.maxLength(255)],
   });
 
   readonly alanlar: AlanTanim[] = [
-    { ad: 'vergiKimlikNo', etiket: 'Vergi Kimlik No', tur: 'metin', uzunluk: 10 },
-    { ad: 'tcKimlikNo', etiket: 'T.C. Kimlik No', tur: 'metin', uzunluk: 11 },
+    { ad: 'vergiKimlikNo', etiket: 'field.vergiKimlikNo', tur: 'metin', uzunluk: 10 },
+    { ad: 'tcKimlikNo', etiket: 'field.tcKimlikNo', tur: 'metin', uzunluk: 11 },
+    { ad: 'unvan', etiket: 'field.unvan', tur: 'metin', uzunluk: 120, zorunlu: true, genis: true },
+    { ad: 'vergiKoduId', etiket: 'field.vergiKoduId', tur: 'secim', zorunlu: true },
+    { ad: 'anaRaporTuruId', etiket: 'field.anaRaporTuruId', tur: 'secim', zorunlu: true },
+    { ad: 'raporTuruId', etiket: 'field.raporTuruId', tur: 'secim', zorunlu: true },
+    { ad: 'duzenlemeTarihi', etiket: 'field.duzenlemeTarihi', tur: 'tarih', zorunlu: true },
+    { ad: 'raporTarihi', etiket: 'field.raporTarihi', tur: 'tarih', zorunlu: true },
     {
-      ad: 'unvan',
-      etiket: 'Ad Soyad / Ünvan',
+      ad: 'raporNumarasi',
+      etiket: 'field.raporNumarasi',
       tur: 'metin',
-      uzunluk: 120,
+      uzunluk: 50,
       zorunlu: true,
-      genis: true,
     },
-    { ad: 'vergiKoduId', etiket: 'Vergi Kodu', tur: 'secim', zorunlu: true },
-    { ad: 'anaRaporTuruId', etiket: 'Ana Rapor Türü', tur: 'secim', zorunlu: true },
-    { ad: 'raporTuruId', etiket: 'Rapor Türü', tur: 'secim', zorunlu: true },
-    { ad: 'duzenlemeTarihi', etiket: 'Düzenleme Tarihi', tur: 'tarih', zorunlu: true },
-    { ad: 'raporTarihi', etiket: 'Rapor Tarihi', tur: 'tarih', zorunlu: true },
-    { ad: 'raporNumarasi', etiket: 'Rapor Numarası', tur: 'metin', uzunluk: 50, zorunlu: true },
-    { ad: 'aciklama', etiket: 'Açıklama', tur: 'aciklama', uzunluk: 255, genis: true },
+    { ad: 'aciklama', etiket: 'field.aciklama', tur: 'aciklama', uzunluk: 255, genis: true },
   ];
 
   readonly bugun = new Date();
@@ -102,8 +112,23 @@ export class RaporFormComponent implements OnInit {
   kimlikDogrulandi = false;
   kimlikHatasi = '';
   kimlikAlan: 'vergiKimlikNo' | 'tcKimlikNo' = 'vergiKimlikNo';
+  yuklemeHatasi = false;
 
   ngOnInit(): void {
+    merge(
+      this.form.controls.duzenlemeTarihi.valueChanges,
+      this.form.controls.raporTarihi.valueChanges,
+    )
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        const raporTarihi = this.form.controls.raporTarihi;
+        if (raporTarihi.hasError('tarihAraligi')) {
+          const hatalar = { ...raporTarihi.errors };
+          delete hatalar['tarihAraligi'];
+          raporTarihi.setErrors(Object.keys(hatalar).length ? hatalar : null, { emitEvent: false });
+        }
+        this.cdr.markForCheck();
+      });
     this.form.controls.raporTuruId.disable({ emitEvent: false });
     this.form.controls.anaRaporTuruId.valueChanges
       .pipe(
@@ -112,7 +137,16 @@ export class RaporFormComponent implements OnInit {
           this.form.controls.raporTuruId.reset('', { emitEvent: false });
           this.form.controls.raporTuruId.disable({ emitEvent: false });
         }),
-        switchMap((id) => (id ? this.api.raporTurleri(id) : of([] as Referans[]))),
+        switchMap((id) =>
+          id
+            ? this.api.raporTurleri(id).pipe(
+                catchError((e: HttpErrorResponse) => {
+                  islemHatasi(this.messages, e, this.translate);
+                  return of([] as Referans[]);
+                }),
+              )
+            : of([] as Referans[]),
+        ),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
@@ -123,7 +157,7 @@ export class RaporFormComponent implements OnInit {
           }
           this.cdr.markForCheck();
         },
-        error: (e: HttpErrorResponse) => islemHatasi(this.messages, e),
+        error: (e: HttpErrorResponse) => islemHatasi(this.messages, e, this.translate),
       });
 
     merge(
@@ -146,31 +180,59 @@ export class RaporFormComponent implements OnInit {
         }),
         debounceTime(400),
         switchMap(({ alan, numara }) => {
-          const gecerli =
-            alan === 'vergiKimlikNo'
-              ? /^\d{10}$/.test(numara)
-              : this.form.controls.tcKimlikNo.valid;
-          if (!gecerli) return of({ kimlik: null as KimlikBilgisi | null, hata: '' });
+          const kontrol = this.form.controls[alan];
+          // İki kimlik alanı da tek başına opsiyoneldir. Boş/eksik/hatalı değer aratılmaz.
+          if (!numara || kontrol.invalid) {
+            return of({
+              alan,
+              numara,
+              arandi: false,
+              kimlik: null as KimlikBilgisi | null,
+              hata: '',
+            });
+          }
           const kriter =
             alan === 'vergiKimlikNo' ? { vergiKimlikNo: numara } : { tcKimlikNo: numara };
           return this.api.kimlikBul(kriter).pipe(
-            map((kimlik) => ({ kimlik: kimlik as KimlikBilgisi | null, hata: '' })),
+            map((kimlik) => ({
+              alan,
+              numara,
+              arandi: true,
+              kimlik: kimlik as KimlikBilgisi | null,
+              hata: '',
+            })),
             catchError((e: HttpErrorResponse) =>
               of({
+                alan,
+                numara,
+                arandi: true,
                 kimlik: null as KimlikBilgisi | null,
                 hata:
                   e.status === 404
-                    ? 'Kimlik kaydı bulunamadı. Yeni kişi eklenemez.'
-                    : apiHataMesaji(e),
+                    ? alan === 'tcKimlikNo'
+                      ? 'notice.identityMissingByTckn'
+                      : 'notice.identityMissingByVkn'
+                    : apiHataMesaji(e, this.translate),
               }),
             ),
           );
         }),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(({ kimlik, hata }) => {
-        this.kimlikBilgisiniDoldur(kimlik);
-        this.kimlikHatasi = this.kimlikDogrulandi ? '' : hata;
+      .subscribe(({ alan, numara, arandi, kimlik, hata }) => {
+        if (this.kimlikAlan !== alan || this.form.controls[alan].value !== numara) return;
+        if (!arandi) {
+          this.kimlikHatasi = '';
+        } else {
+          this.kimlikBilgisiniDoldur(kimlik, alan, numara);
+          this.kimlikHatasi = this.kimlikDogrulandi
+            ? ''
+            : hata ||
+              this.kimlikHatasi ||
+              (alan === 'tcKimlikNo'
+                ? 'notice.identityTcknRequiresVkn'
+                : 'notice.identityInvalidTin');
+        }
         this.cdr.markForCheck();
       });
 
@@ -187,7 +249,11 @@ export class RaporFormComponent implements OnInit {
           }
           this.cdr.markForCheck();
         },
-        error: (e: HttpErrorResponse) => islemHatasi(this.messages, e),
+        error: (e: HttpErrorResponse) => {
+          this.yuklemeHatasi = true;
+          islemHatasi(this.messages, e, this.translate);
+          this.cdr.markForCheck();
+        },
       });
   }
 
@@ -195,11 +261,13 @@ export class RaporFormComponent implements OnInit {
     const ana = this.anaTurler.find((t) => t.ad === kayit.anaRaporTuruAdi);
     const vergi = this.vergiKodlari.find((v) => v.kod === kayit.vergiKodu);
     if (!ana || !vergi) {
+      this.yuklemeHatasi = true;
       this.messages.add({
         severity: 'error',
-        summary: 'Hata',
-        detail: 'Rapor türü veya vergi kodu eşleştirilemedi.',
+        summary: this.translate.instant('common.error'),
+        detail: this.translate.instant('notice.invalidReference'),
       });
+      this.cdr.markForCheck();
       return;
     }
     this.api
@@ -209,11 +277,13 @@ export class RaporFormComponent implements OnInit {
         next: (turler) => {
           const tur = turler.find((t) => t.ad === kayit.raporTuruAdi);
           if (!tur) {
+            this.yuklemeHatasi = true;
             this.messages.add({
               severity: 'error',
-              summary: 'Hata',
-              detail: 'Rapor türü bulunamadı.',
+              summary: this.translate.instant('common.error'),
+              detail: this.translate.instant('notice.missingReportType'),
             });
+            this.cdr.markForCheck();
             return;
           }
           this.raporTurleri = turler;
@@ -245,47 +315,91 @@ export class RaporFormComponent implements OnInit {
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({
               next: (kimlik) => {
-                // Kullanıcı numarayı değiştirdiyse eski sorgu sonucu formu ezmesin.
                 if (this.form.controls[arananAlan].value !== arananNumara) return;
-                this.kimlikBilgisiniDoldur(kimlik);
+                this.kimlikBilgisiniDoldur(kimlik, arananAlan, arananNumara);
                 this.kimlikHatasi = this.kimlikDogrulandi
                   ? ''
-                  : 'Kimlik tablosunda geçerli bir VKN bulunamadı.';
+                  : this.kimlikHatasi ||
+                    (arananAlan === 'tcKimlikNo'
+                      ? 'notice.identityTcknRequiresVkn'
+                      : 'notice.identityInvalidTin');
                 this.cdr.markForCheck();
               },
-              error: () => {
+              error: (e: HttpErrorResponse) => {
                 if (this.form.controls[arananAlan].value !== arananNumara) return;
                 this.kimlikDogrulandi = false;
-                this.kimlikHatasi = 'Kimlik tablosundan doğrulama yapılamadı.';
+                this.kimlikHatasi =
+                  e.status === 404
+                    ? arananAlan === 'tcKimlikNo'
+                      ? 'notice.identityMissingByTckn'
+                      : 'notice.identityMissingByVkn'
+                    : apiHataMesaji(e, this.translate);
                 this.cdr.markForCheck();
               },
             });
           this.cdr.markForCheck();
         },
-        error: (e: HttpErrorResponse) => islemHatasi(this.messages, e),
+        error: (e: HttpErrorResponse) => {
+          this.yuklemeHatasi = true;
+          islemHatasi(this.messages, e, this.translate);
+          this.cdr.markForCheck();
+        },
       });
   }
 
-  private kimlikBilgisiniDoldur(kimlik: KimlikBilgisi | null): void {
-    this.kimlikDogrulandi = !!kimlik?.vergiKimlikNo && !!kimlik?.unvan;
-    if (!this.kimlikDogrulandi || !kimlik) return;
+  private kimlikBilgisiniDoldur(
+    kimlik: KimlikBilgisi | null,
+    arananAlan: 'vergiKimlikNo' | 'tcKimlikNo',
+    arananNumara: string,
+  ): void {
+    this.kimlikDogrulandi = false;
+    if (!kimlik) return;
+    if (!kimlik.vergiKimlikNo || !/^\d{10}$/.test(kimlik.vergiKimlikNo)) {
+      this.kimlikHatasi = 'notice.identityInvalidTin';
+      return;
+    }
+    if (!kimlik.unvan || !/\S/.test(kimlik.unvan)) {
+      this.kimlikHatasi = 'notice.identityInvalidName';
+      return;
+    }
+    if (kimlik[arananAlan] !== arananNumara) {
+      this.kimlikHatasi =
+        arananAlan === 'tcKimlikNo'
+          ? 'notice.identityMismatchByTckn'
+          : 'notice.identityMismatchByVkn';
+      return;
+    }
     this.form.patchValue(
       {
-        vergiKimlikNo: kimlik.vergiKimlikNo ?? '',
+        vergiKimlikNo: kimlik.vergiKimlikNo,
         tcKimlikNo: kimlik.tcKimlikNo ?? '',
         unvan: kimlik.unvan,
       },
       { emitEvent: false },
     );
+    this.kimlikDogrulandi = true;
+    this.kimlikHatasi = '';
   }
 
   hata(alan: AlanAdi): string {
     const formKontrol = this.form.controls[alan];
-    const normalHata = alanHatasi(
-      formKontrol,
-      `${this.alanlar.find((a) => a.ad === alan)?.etiket} zorunludur.`,
+    if (
+      alan === 'raporTuruId' &&
+      formKontrol.touched &&
+      !formKontrol.value &&
+      this.form.controls.anaRaporTuruId.value
+    ) {
+      return this.translate.instant('validation.reportTypeRequired');
+    }
+    const normalHata = alanHatasi(formKontrol, `field.${alan}`, this.translate);
+    return (
+      normalHata ||
+      (this.kimlikAlan === alan
+        ? this.kimlikHatasi.startsWith('notice.')
+          ? this.translate.instant(this.kimlikHatasi)
+          : this.kimlikHatasi
+        : '')
     );
-    return normalHata || (this.kimlikAlan === alan ? this.kimlikHatasi : '');
   }
 
   dogrula(): boolean {
@@ -293,19 +407,42 @@ export class RaporFormComponent implements OnInit {
     const form = this.form.getRawValue();
     if (!this.kimlikDogrulandi || !form.vergiKimlikNo) {
       this.kimlikAlan = form.tcKimlikNo ? 'tcKimlikNo' : 'vergiKimlikNo';
-      this.kimlikHatasi ||= 'Kimlik tablosundan doğrulanan VKN ve ünvan bilgileri gereklidir.';
+      this.kimlikHatasi ||=
+        !form.tcKimlikNo && !form.vergiKimlikNo
+          ? 'notice.identityNumberRequired'
+          : form.tcKimlikNo
+            ? 'notice.identityTcknRequiresVkn'
+            : 'notice.identityRequired';
     }
     for (const alan of ['duzenlemeTarihi', 'raporTarihi'] as const) {
       const deger = form[alan];
       if (!deger) continue;
-      if (!tarihGecerliMi(deger)) this.form.controls[alan].setErrors({ gecersizTarih: true });
-      else if (deger > bugununTarihi()) this.form.controls[alan].setErrors({ gelecekTarih: true });
+      if (!tarihGecerliMi(deger))
+        this.form.controls[alan].setErrors({
+          ...this.form.controls[alan].errors,
+          gecersizTarih: true,
+        });
+      else if (deger > bugununTarihi())
+        this.form.controls[alan].setErrors({
+          ...this.form.controls[alan].errors,
+          gelecekTarih: true,
+        });
     }
     if (form.raporTarihi && form.duzenlemeTarihi && form.raporTarihi > form.duzenlemeTarihi) {
-      this.form.controls.raporTarihi.setErrors({ tarihAraligi: true });
+      this.form.controls.raporTarihi.setErrors({
+        ...this.form.controls.raporTarihi.errors,
+        tarihAraligi: true,
+      });
     }
     this.cdr.markForCheck();
-    return this.hazir && this.kimlikDogrulandi && this.form.valid;
+    const raporTuruSecili = !!form.raporTuruId && this.form.controls.raporTuruId.enabled;
+    return (
+      this.hazir &&
+      !this.yuklemeHatasi &&
+      this.kimlikDogrulandi &&
+      raporTuruSecili &&
+      this.form.valid
+    );
   }
 
   deger(): YeniRapor {
@@ -331,7 +468,7 @@ export class RaporFormComponent implements OnInit {
   }
 
   sunucuHatasi(e: HttpErrorResponse): void {
-    islemHatasi(this.messages, e, this.form);
+    islemHatasi(this.messages, e, this.translate, this.form);
     this.cdr.markForCheck();
   }
 }

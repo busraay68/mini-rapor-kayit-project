@@ -3,21 +3,21 @@
   <div class="login-panel">
     <form [formGroup]="loginForm" (ngSubmit)="girisYap()" class="login-form">
       <div class="field">
-        <label for="loginKimlik">Kullanıcı Kodu</label>
+        <label for="loginKimlik">{{ 'field.kullaniciKodu' | translate }}</label>
         <input
           pInputText
           id="loginKimlik"
           class="w-full"
           formControlName="kullaniciKodu"
           autocomplete="username"
-          placeholder="Kullanıcı kodunuzu yazınız"
+          [placeholder]="'placeholder.userCode' | translate"
         />
-        @if (loginForm.controls.kullaniciKodu.touched && loginForm.controls.kullaniciKodu.invalid) {
-          <small class="text-red-500">Kullanıcı kodu zorunludur.</small>
+        @if (hata('kullaniciKodu'); as mesaj) {
+          <small class="text-red-500">{{ mesaj }}</small>
         }
       </div>
       <div class="field">
-        <label for="loginSifre">Şifre</label>
+        <label for="loginSifre">{{ 'field.sifre' | translate }}</label>
         <input
           pInputText
           id="loginSifre"
@@ -25,16 +25,16 @@
           class="w-full"
           formControlName="sifre"
           autocomplete="current-password"
-          placeholder="Şifrenizi yazınız"
+          [placeholder]="'placeholder.password' | translate"
         />
-        @if (loginForm.controls.sifre.touched && loginForm.controls.sifre.invalid) {
-          <small class="text-red-500">Şifre zorunludur.</small>
+        @if (hata('sifre'); as mesaj) {
+          <small class="text-red-500">{{ mesaj }}</small>
         }
         <small class="login-hint"></small>
       </div>
       <p-button
         type="submit"
-        label="Giriş Yap"
+        [label]="'common.signIn' | translate"
         [loading]="girisYukleniyor"
         [disabled]="loginForm.invalid || girisYukleniyor"
         styleClass="login-submit w-full"

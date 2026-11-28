@@ -1,16 +1,23 @@
 <section class="panel form-page">
-  <h1 class="panel-title">Rapor Kaydını Güncelle</h1>
+  <h1 class="panel-title">{{ 'page.update' | translate }}</h1>
   @if (kayit) {
     <div class="field form-record-number">
-      <label for="raporKayitNo">Rapor Kayıt No</label>
-      <input id="raporKayitNo" pInputText [value]="kayit.raporKayitNo" readonly class="w-full" />
+      <label for="raporKayitNo">
+        {{ 'field.raporKayitNo' | translate }}
+      </label>
+      <input pInputText id="raporKayitNo" [value]="kayit.raporKayitNo" readonly class="w-full" />
     </div>
     <form (submit)="$event.preventDefault(); guncelle()">
       <app-rapor-form [kayit]="kayit" />
       <div class="dialog-actions form-alt-actions">
-        <p-button label="Vazgeç" severity="secondary" [text]="true" (onClick)="vazgec()" />
         <p-button
-          label="Kaydet"
+          [label]="'common.cancel' | translate"
+          severity="secondary"
+          [text]="true"
+          (onClick)="vazgec()"
+        />
+        <p-button
+          [label]="'common.save' | translate"
           type="submit"
           icon="pi pi-save"
           [loading]="yukleniyor"
@@ -19,6 +26,6 @@
       </div>
     </form>
   } @else {
-    <p class="query-form">Rapor yükleniyor…</p>
+    <p class="query-form">{{ 'page.loadingReport' | translate }}</p>
   }
 </section>

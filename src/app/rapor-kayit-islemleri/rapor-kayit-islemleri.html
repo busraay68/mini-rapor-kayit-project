@@ -1,13 +1,13 @@
 @if (oturumKontrolEdiliyor) {
-  <div class="login-loading">Oturum kontrol ediliyor…</div>
+  <div class="login-loading">{{ 'common.sessionCheck' | translate }}</div>
 } @else if (kullanici) {
   <main class="page-shell">
     <header class="top-bar">
       <div class="user-info">
-        <span>Vergi Dairesi Kullanıcısı</span>
-        <img src="/profil.png" alt="Profil" class="profil-foto" />
+        <span>{{ 'common.currentUser' | translate }}</span>
+        <img src="/profil.png" [attr.alt]="'common.profile' | translate" class="profil-foto" />
         <p-button
-          label="Çıkış Yap"
+          [label]="'common.logout' | translate"
           icon="pi pi-sign-out"
           severity="secondary"
           [outlined]="true"

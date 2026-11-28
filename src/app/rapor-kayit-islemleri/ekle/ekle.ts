@@ -1,3 +1,4 @@
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ChangeDetectorRef, Component, ViewChild, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
@@ -10,11 +11,12 @@ import { RaporFormComponent } from '../rapor-form/rapor-form';
 @Component({
   selector: 'app-ekle',
   standalone: true,
-  imports: [RaporFormComponent, ButtonModule],
+  imports: [TranslatePipe, RaporFormComponent, ButtonModule],
   templateUrl: './ekle.html',
 })
 export class EkleComponent {
   @ViewChild(RaporFormComponent) private editor!: RaporFormComponent;
+  private readonly translate = inject(TranslateService);
   private readonly api = inject(RaporKayitApiService);
   private readonly router = inject(Router);
   private readonly confirm = inject(ConfirmationService);
@@ -25,16 +27,20 @@ export class EkleComponent {
   kaydet(): void {
     if (this.yukleniyor || !this.editor.dogrula()) return;
     this.confirm.confirm({
-      header: 'Kayıt Onayı',
-      message: 'Rapor kaydını oluşturmak istiyor musunuz?',
-      acceptLabel: 'Evet',
-      rejectLabel: 'Vazgeç',
+      header: this.translate.instant('notice.createTitle'),
+      message: this.translate.instant('notice.createQuestion'),
+      acceptLabel: this.translate.instant('common.yes'),
+      rejectLabel: this.translate.instant('common.cancel'),
       accept: () => {
         this.yukleniyor = true;
         this.api.ekle(this.editor.deger()).subscribe({
           next: (kayit) => {
             this.yukleniyor = false;
-            basariMesaji(this.messages, `${kayit.raporKayitNo} numaralı kayıt oluşturuldu.`);
+            basariMesaji(
+              this.messages,
+              this.translate.instant('notice.createDone', { number: kayit.raporKayitNo }),
+              this.translate,
+            );
             void this.router.navigate(['/rapor-kayit-islemleri/sorgula'], {
               queryParams: { raporKayitNo: kayit.raporKayitNo },
             });

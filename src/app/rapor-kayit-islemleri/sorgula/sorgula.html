@@ -1,9 +1,9 @@
 <section class="panel">
-  <h1 class="panel-title">Sorgulama Kriterleri</h1>
+  <h1 class="panel-title">{{ 'page.searchCriteria' | translate }}</h1>
   <form class="query-form grid" [formGroup]="queryForm" (ngSubmit)="sorgula()">
     @for (alan of metinFiltreleri; track alan.ad) {
       <div class="field col-12 md:col-6 xl:col-4">
-        <label [for]="alan.ad">{{ alan.etiket }}</label>
+        <label [for]="alan.ad">{{ alan.etiket | translate }}</label>
         <input
           pInputText
           [id]="alan.ad"
@@ -17,51 +17,67 @@
       </div>
     }
     <div class="field col-12 md:col-6 xl:col-4">
-      <label for="baslangicTarihi">Düzenleme Tarih Aralığı</label>
-      <div class="date-inputs">
-        <input
-          id="baslangicTarihi"
-          pInputText
-          type="date"
-          aria-label="Başlangıç tarihi"
+      <label for="baslangicTarihi">{{ 'field.duzenlemeTarihAraligi' | translate }}</label>
+      <div class="date-inputs tarih-araligi">
+        <p-datepicker
+          inputId="baslangicTarihi"
           formControlName="baslangicTarihi"
-          [max]="bugun"
+          [ariaLabel]="'field.baslangicTarihi' | translate"
+          dataType="string"
+          dateFormat="yy-mm-dd"
+          [placeholder]="'placeholder.isoDate' | translate"
+          [maxDate]="bugunDate"
+          [showIcon]="true"
+          [readonlyInput]="true"
+          appendTo="body"
+          styleClass="w-full"
+          inputStyleClass="w-full"
         />
         <span>–</span>
-        <input
-          pInputText
-          type="date"
-          aria-label="Bitiş tarihi"
+        <p-datepicker
+          inputId="bitisTarihi"
           formControlName="bitisTarihi"
-          [max]="bugun"
+          [ariaLabel]="'field.bitisTarihi' | translate"
+          dataType="string"
+          dateFormat="yy-mm-dd"
+          [placeholder]="'placeholder.isoDate' | translate"
+          [maxDate]="bugunDate"
+          [showIcon]="true"
+          [readonlyInput]="true"
+          appendTo="body"
+          styleClass="w-full"
+          inputStyleClass="w-full"
         />
       </div>
       @if (tarihHatasi) {
-        <small class="text-red-500">{{ tarihHatasi }}</small>
+        <small class="text-red-500">{{ tarihHatasi | translate }}</small>
       }
-      @if (queryForm.controls.baslangicTarihi.getError('server'); as hata) {
+      @if (tarihAlanHatasi('baslangicTarihi'); as hata) {
         <small class="text-red-500">{{ hata }}</small>
       }
-      @if (queryForm.controls.bitisTarihi.getError('server'); as hata) {
+      @if (tarihAlanHatasi('bitisTarihi'); as hata) {
         <small class="text-red-500">{{ hata }}</small>
       }
     </div>
     <div class="field col-12 md:col-6 xl:col-4">
-      <label for="anaRaporTuruId">Ana Rapor Türü</label>
+      <label for="anaRaporTuruId">{{ 'field.anaRaporTuruId' | translate }}</label>
       <p-select
         inputId="anaRaporTuruId"
         formControlName="anaRaporTuruId"
         [options]="anaTurListesi"
         optionLabel="ad"
         optionValue="id"
-        placeholder="Ana rapor türü seçiniz"
+        [placeholder]="'placeholder.selectCategory' | translate"
         [showClear]="true"
         appendTo="body"
         class="w-full"
       />
+      @if (secimHatasi('anaRaporTuruId'); as hata) {
+        <small class="text-red-500">{{ hata }}</small>
+      }
     </div>
     <div class="field col-12 md:col-6 xl:col-4">
-      <label for="raporTuruId">Rapor Türü</label>
+      <label for="raporTuruId">{{ 'field.raporTuruId' | translate }}</label>
       <p-select
         inputId="raporTuruId"
         formControlName="raporTuruId"
@@ -71,51 +87,60 @@
         [showClear]="true"
         appendTo="body"
         class="w-full"
-        [placeholder]="
-          !queryForm.controls.anaRaporTuruId.value
-            ? 'Rapor türü seçiniz'
-            : 'Rapor türü seçiniz'
-        "
+        [placeholder]="'placeholder.selectReportType' | translate"
       />
+      @if (secimHatasi('raporTuruId'); as hata) {
+        <small class="text-red-500">{{ hata }}</small>
+      }
     </div>
     <div class="field col-12 md:col-6 xl:col-4">
-      <label for="durum">Durum</label>
+      <label for="durum">{{ 'field.durum' | translate }}</label>
       <p-select
         inputId="durum"
         formControlName="durum"
-        [options]="durumlar"
+        [options]="durumSecenekleri()"
         optionLabel="label"
         optionValue="value"
-        placeholder="Seçiniz"
+        [placeholder]="'common.choose' | translate"
         [showClear]="true"
         appendTo="body"
         class="w-full"
       />
+      @if (secimHatasi('durum'); as hata) {
+        <small class="text-red-500">{{ hata }}</small>
+      }
     </div>
     <div class="form-actions col-12 flex justify-content-end gap-2">
       <p-button
-        label="Temizle"
+        [label]="'common.clear' | translate"
         icon="pi pi-filter-slash"
         severity="secondary"
         [text]="true"
         (onClick)="temizle()"
       />
-      <p-button label="Sorgula" icon="pi pi-search" type="submit" [loading]="yukleniyor" />
+      <p-button
+        [label]="'common.search' | translate"
+        icon="pi pi-search"
+        type="submit"
+        [loading]="yukleniyor"
+      />
     </div>
   </form>
 </section>
 
 <section class="panel result-panel">
-  <h2 class="panel-title">Rapor Kayıt Defteri Bilgileri Listesi</h2>
+  <h2 class="panel-title">{{ 'page.searchResults' | translate }}</h2>
   <div class="result-toolbar">
     <p-multiselect
-      [options]="sutunlar.slice(1)"
+      [options]="sutunSecenekleri()"
+      optionLabel="label"
+      optionValue="value"
       [(ngModel)]="secilenSutunlar"
       (ngModelChange)="sutunDegistir($event)"
       [filter]="true"
       [maxSelectedLabels]="0"
-      placeholder="Tabloya Sütun Ekle/Çıkar"
-      selectedItemsLabel="{0} sütun seçili"
+      [placeholder]="'common.filterColumns' | translate"
+      [selectedItemsLabel]="'common.selectedColumns' | translate"
       appendTo="body"
       styleClass="column-multiselect"
       [style]="{ width: '205px' }"
@@ -127,7 +152,7 @@
     />
   </div>
   <div class="page-size flex align-items-center gap-2">
-    <label for="sayfaBoyutu">Sayfa başı kayıt</label>
+    <label for="sayfaBoyutu">{{ 'common.rowsPerPage' | translate }}</label>
     <p-select
       inputId="sayfaBoyutu"
       [options]="sayfaBoyutlari"
@@ -142,27 +167,37 @@
       selectionMode="single"
       [(selection)]="seciliKayit"
       dataKey="id"
-      styleClass="p-datatable-striped p-datatable-gridlines"
+      styleClass="p-datatable-striped p-datatable-gridlines rapor-sonuc-tablosu"
     >
       <ng-template pTemplate="header">
         <tr>
           @for (sutun of sutunlar; track sutun) {
-            <th [hidden]="!gorunenSutunlar.has(sutun)">{{ sutun }}</th>
+            <th
+              class="white-space-nowrap"
+              [hidden]="!gorunenSutunlar.has(sutun)"
+              [style.min-width]="sutunGenislikleri[sutun]"
+            >
+              {{ (sutun === 'sec' ? 'common.select' : 'field.' + sutun) | translate }}
+            </th>
           }
         </tr>
       </ng-template>
       <ng-template pTemplate="body" let-kayit>
         <tr [pSelectableRow]="kayit">
           @for (sutun of sutunlar; track sutun) {
-            <td [hidden]="!gorunenSutunlar.has(sutun)">
+            <td
+              class="white-space-nowrap"
+              [hidden]="!gorunenSutunlar.has(sutun)"
+              [style.min-width]="sutunGenislikleri[sutun]"
+            >
               @switch (sutun) {
-                @case ('Seç') {
+                @case ('sec') {
                   <p-tableRadioButton [value]="kayit" />
                 }
-                @case ('Düzenleme Tarihi') {
-                  {{ kayit.duzenlemeTarihi | date: 'dd.MM.yyyy' }}
+                @case ('duzenlemeTarihi') {
+                  {{ kayit.duzenlemeTarihi | date: 'dd.MM.yyyy' : '' : 'tr' }}
                 }
-                @case ('Durum') {
+                @case ('durum') {
                   <div class="flex justify-content-center">
                     <p-button
                       [label]="durumYaz(kayit)"
@@ -170,10 +205,10 @@
                       [rounded]="true"
                       size="small"
                       [style]="{
-                                 'pointer-events': 'none',
-                                 'white-space': 'nowrap',
-                                 'min-width': '135px',
-                                 'justify-content': 'center'
+                        'pointer-events': 'none',
+                        'white-space': 'nowrap',
+                        'min-width': '12rem',
+                        'justify-content': 'center',
                       }"
                     />
                   </div>
@@ -190,11 +225,14 @@
         <tr>
           <td class="empty-state" [attr.colspan]="gorunenSutunlar.size">
             {{
-              yukleniyor
-                ? 'Yükleniyor…'
-                : sorgulandi
-                  ? 'Arama kriterlerine uygun kayıt bulunamadı.'
-                  : 'Kayıtları görmek için sorgulama yapınız.'
+              (yukleniyor
+                ? 'common.loading'
+                : sorguHatasi
+                  ? 'page.searchFailed'
+                  : sorgulandi
+                    ? 'page.searchEmpty'
+                    : 'page.searchBefore'
+              ) | translate
             }}
           </td>
         </tr>
@@ -204,10 +242,11 @@
   @if (sonuc) {
     <div class="pagination">
       <span
-        >{{ sonuc.totalElements }} kayıt · Sayfa {{ sayfa + 1 }} / {{ sonuc.totalPages || 1 }}</span
+        >{{ 'common.records' | translate: { count: sonuc.totalElements } }} ·
+        {{ 'common.page' | translate: { current: sayfa + 1, total: sonuc.totalPages || 1 } }}</span
       >
       <p-button
-        label="Önceki"
+        [label]="'common.previous' | translate"
         icon="pi pi-angle-left"
         severity="secondary"
         [outlined]="true"
@@ -215,7 +254,7 @@
         (onClick)="sorgula(sayfa - 1)"
       />
       <p-button
-        label="Sonraki"
+        [label]="'common.next' | translate"
         icon="pi pi-angle-right"
         iconPos="right"
         severity="secondary"
