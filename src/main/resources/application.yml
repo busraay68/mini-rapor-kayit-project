@@ -11,6 +11,31 @@ spring:
             hibernate:
                 format_sql: true
                 default_batch_fetch_size: 100
-        show-sql: true
+        show-sql: false
     yaml:
         name: mini-rapor-kayit
+    output:
+        ansi:
+            enabled: always
+
+logging:
+    file:
+        name: logs/mini-rapor-kayit.log
+
+    level:
+        root: INFO
+        org.hibernate.SQL: "OFF"
+        org.hibernate.orm.jdbc.bind: "OFF"
+
+    pattern:
+        console: "%clr(%d{yyyy-MM-dd HH:mm:ss.SSS}){faint} | %clr(%-5level) | %clr(%logger{0}){cyan} | %msg%n"
+        file: "%d{yyyy-MM-dd HH:mm:ss.SSS} | %-5level | %logger{0} | %msg%n"
+
+    logback:
+        rollingpolicy:
+            file-name-pattern: "logs/archive/%d{yyyy-MM-dd_HH}.%i.log.zip"
+            max-file-size: 10MB
+            max-history: 720
+            total-size-cap: 1GB
+            clean-history-on-start: true
+

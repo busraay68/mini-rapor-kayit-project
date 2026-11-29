@@ -3,6 +3,12 @@ package org.example.miniraporkayit.config;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import lombok.extern.slf4j.Slf4j;
+import org.example.miniraporkayit.constant.ApiConstants;
+import org.example.miniraporkayit.constant.ExceptionCodeConstants;
+import org.example.miniraporkayit.constant.LogConstants;
+import org.example.miniraporkayit.constant.MessageConstants;
+import org.example.miniraporkayit.util.LogContext;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
@@ -11,6 +17,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import java.util.UUID;
 
 @Configuration
+@Slf4j
 public class OturumWebConfig implements WebMvcConfigurer {
 
     @Override
@@ -32,10 +39,14 @@ public class OturumWebConfig implements WebMvcConfigurer {
                         if ("OPTIONS".equalsIgnoreCase(request.getMethod())) return true;
 
                         HttpSession oturum = request.getSession(false);
-                        if (oturum != null && oturum.getAttribute("kullaniciId") instanceof UUID) {
+                        if (oturum != null && oturum.getAttribute(ApiConstants.OTURUM_KULLANICI_ID) instanceof UUID) {
                             return true;
                         }
 
+                        log.warn(LogConstants.ISTEK_HATASI, LogContext.metot(request),
+                                LogContext.endpoint(request), LogContext.kullanici(request),
+                                HttpServletResponse.SC_UNAUTHORIZED, ExceptionCodeConstants.OTURUM_GEREKLI,
+                                MessageConstants.OTURUM_ACMANIZ_GEREKIYOR, LogContext.sure(request));
                         response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Lütfen giriş yapınız.");
                         return false;
                     }

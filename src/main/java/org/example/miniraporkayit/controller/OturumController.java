@@ -30,6 +30,7 @@ public class OturumController {
         HttpSession oturum = servletRequest.getSession(true);
         servletRequest.changeSessionId();
         oturum.setAttribute(ApiConstants.OTURUM_KULLANICI_ID, kullanici.getId());
+        oturum.setAttribute(ApiConstants.OTURUM_KULLANICI_KODU, kullanici.getKullaniciKodu());
         return kullanici;
     }
 

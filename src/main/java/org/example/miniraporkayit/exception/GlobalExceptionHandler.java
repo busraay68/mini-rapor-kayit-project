@@ -3,8 +3,11 @@ package org.example.miniraporkayit.exception;
 import org.example.miniraporkayit.constant.ApiConstants;
 import org.example.miniraporkayit.constant.ExceptionCodeConstants;
 import org.example.miniraporkayit.constant.MessageConstants;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import jakarta.servlet.http.HttpServletRequest;
+import lombok.extern.slf4j.Slf4j;
+import org.example.miniraporkayit.constant.LogConstants;
+import org.example.miniraporkayit.util.LogContext;
+import org.springframework.core.NestedExceptionUtils;
 import org.springframework.beans.TypeMismatchException;
 import org.springframework.context.MessageSourceResolvable;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -21,19 +24,21 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import java.net.URI;
 import java.sql.SQLException;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 
 @RestControllerAdvice
+@Slf4j
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
-    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
     private static final String POSTGRES_UNIQUE_VIOLATION_SQLSTATE = "23505";
 
     @ExceptionHandler(BusinessRuleException.class)
@@ -50,6 +55,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         if (ex.getAlan() != null) {
             problem.setProperty(ApiConstants.PROBLEM_ALAN_HATALARI, Map.of(ex.getAlan(), ex.getMessage()));
         }
+        istemciHatasiLogla(status, ex.getKod(), ex.getMessage(), request);
         return ResponseEntity.status(status).body(problem);
     }
 
@@ -117,7 +123,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ResponseEntity<ProblemDetail> veriButunlugu(DataIntegrityViolationException ex, WebRequest request) {
         String sqlState = sqlStateBul(ex);
         if (POSTGRES_UNIQUE_VIOLATION_SQLSTATE.equals(sqlState)) {
-            log.warn(MessageConstants.LOG_BENZERSIZ_CAKISMA, request.getDescription(false));
+            istemciHatasiLogla(HttpStatus.CONFLICT, ExceptionCodeConstants.BENZERSIZ_KAYIT_CAKISMASI,
+                    MessageConstants.BENZERSIZ_KAYIT_CAKISMASI, request);
             ProblemDetail problem = problem(HttpStatus.CONFLICT,
                     MessageConstants.BENZERSIZ_KAYIT_CAKISMASI, request);
             problem.setProperty(ApiConstants.PROBLEM_KOD, ExceptionCodeConstants.BENZERSIZ_KAYIT_CAKISMASI);
@@ -165,8 +172,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             if (detay.getProperties() == null || !detay.getProperties().containsKey(ApiConstants.PROBLEM_HATA_ID)) {
                 String hataId = UUID.randomUUID().toString();
                 detay.setProperty(ApiConstants.PROBLEM_HATA_ID, hataId);
-                log.error(MessageConstants.LOG_MVC_HATA,
-                        hataId, status.value(), request.getDescription(false), ex);
+                sunucuHatasiLogla(status, kodBul(detay, status), hataId, ex, request);
             }
             body = detay;
         }
@@ -179,29 +185,22 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         ProblemDetail problem = body instanceof ProblemDetail detay
                 ? detay
                 : problem(status, MessageConstants.ISTEK_ISLENEMEDI, request);
+        if (problem.getInstance() == null) {
+            problem.setInstance(URI.create(request.getDescription(false).replaceFirst("^uri=", "")));
+        }
+        String kod = kodBul(problem, status);
+        if (problem.getProperties() == null || !problem.getProperties().containsKey(ApiConstants.PROBLEM_KOD)) {
+            problem.setProperty(ApiConstants.PROBLEM_KOD, kod);
+        }
         if (status.is5xxServerError()) {
             problem.setDetail(MessageConstants.SUNUCU_HATASI);
             if (problem.getProperties() == null || !problem.getProperties().containsKey(ApiConstants.PROBLEM_HATA_ID)) {
                 String hataId = UUID.randomUUID().toString();
                 problem.setProperty(ApiConstants.PROBLEM_HATA_ID, hataId);
-                log.error(MessageConstants.LOG_MVC_5XX,
-                        hataId, status.value(), request.getDescription(false));
+                sunucuHatasiLogla(status, kod, hataId, null, request);
             }
-        }
-        if (problem.getInstance() == null) {
-            problem.setInstance(URI.create(request.getDescription(false).replaceFirst("^uri=", "")));
-        }
-        if (problem.getProperties() == null || !problem.getProperties().containsKey(ApiConstants.PROBLEM_KOD)) {
-            problem.setProperty(ApiConstants.PROBLEM_KOD, switch (status.value()) {
-                case 400 -> ExceptionCodeConstants.GECERSIZ_ISTEK;
-                case 401 -> ExceptionCodeConstants.OTURUM_GEREKLI;
-                case 403 -> ExceptionCodeConstants.ERISIM_YASAK;
-                case 404 -> ExceptionCodeConstants.ENDPOINT_BULUNAMADI;
-                case 405 -> ExceptionCodeConstants.HTTP_METOT_DESTEKLENMIYOR;
-                case 406 -> ExceptionCodeConstants.YANIT_TURU_DESTEKLENMIYOR;
-                case 415 -> ExceptionCodeConstants.ISTEK_MEDYA_TURU_DESTEKLENMIYOR;
-                default -> status.is5xxServerError() ? ExceptionCodeConstants.SUNUCU_HATASI : ExceptionCodeConstants.HTTP_HATASI;
-            });
+        } else if (status.is4xxClientError()) {
+            istemciHatasiLogla(status, kod, guvenliMvcMesaji(kod), request);
         }
         return super.createResponseEntity(problem, headers, status, request);
     }
@@ -209,12 +208,62 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     private ProblemDetail sunucuHatasi(HttpStatusCode status, String mesaj, String kod,
                                        Exception ex, WebRequest request) {
         String hataId = UUID.randomUUID().toString();
-        log.error(MessageConstants.LOG_API_HATA,
-                hataId, kod, status.value(), request.getDescription(false), ex);
+        sunucuHatasiLogla(status, kod, hataId, ex, request);
         ProblemDetail sonuc = problem(status, mesaj, request);
         sonuc.setProperty(ApiConstants.PROBLEM_KOD, kod);
         sonuc.setProperty(ApiConstants.PROBLEM_HATA_ID, hataId);
         return sonuc;
+    }
+
+    private String kodBul(ProblemDetail problem, HttpStatusCode status) {
+        if (problem.getProperties() != null
+                && problem.getProperties().get(ApiConstants.PROBLEM_KOD) instanceof String kod) {
+            return kod;
+        }
+        return switch (status.value()) {
+            case 400 -> ExceptionCodeConstants.GECERSIZ_ISTEK;
+            case 401 -> ExceptionCodeConstants.OTURUM_GEREKLI;
+            case 403 -> ExceptionCodeConstants.ERISIM_YASAK;
+            case 404 -> ExceptionCodeConstants.ENDPOINT_BULUNAMADI;
+            case 405 -> ExceptionCodeConstants.HTTP_METOT_DESTEKLENMIYOR;
+            case 406 -> ExceptionCodeConstants.YANIT_TURU_DESTEKLENMIYOR;
+            case 415 -> ExceptionCodeConstants.ISTEK_MEDYA_TURU_DESTEKLENMIYOR;
+            default -> status.is5xxServerError() ? ExceptionCodeConstants.SUNUCU_HATASI : ExceptionCodeConstants.HTTP_HATASI;
+        };
+    }
+
+    private String guvenliMvcMesaji(String kod) {
+
+        return switch (kod) {
+            case ExceptionCodeConstants.ALAN_DOGRULAMA -> MessageConstants.FORM_ALANLARI_KONTROL;
+            case ExceptionCodeConstants.PARAMETRE_DOGRULAMA -> MessageConstants.ISTEK_PARAMETRELERI_KONTROL;
+            case ExceptionCodeConstants.GECERSIZ_JSON -> MessageConstants.GECERSIZ_JSON;
+            case ExceptionCodeConstants.GECERSIZ_PARAMETRE -> MessageConstants.GECERSIZ_PARAMETRE;
+            case ExceptionCodeConstants.OTURUM_GEREKLI -> MessageConstants.GIRIS_YAPILMAMIS;
+            default -> MessageConstants.ISTEK_ISLENEMEDI;
+        };
+    }
+
+    private void istemciHatasiLogla(HttpStatusCode status, String kod, String mesaj, WebRequest request) {
+        HttpServletRequest servletRequest = request instanceof ServletWebRequest webRequest
+                ? webRequest.getRequest() : null;
+        log.warn(LogConstants.ISTEK_HATASI, LogContext.metot(servletRequest),
+                LogContext.endpoint(servletRequest), LogContext.kullanici(servletRequest),
+                status.value(), kod, mesaj, LogContext.sure(servletRequest));
+    }
+
+    private void sunucuHatasiLogla(HttpStatusCode status, String kod, String hataId,
+                                   Exception ex, WebRequest request) {
+        HttpServletRequest servletRequest = request instanceof ServletWebRequest webRequest
+                ? webRequest.getRequest() : null;
+        Throwable neden = ex == null ? null : NestedExceptionUtils.getMostSpecificCause(ex);
+
+        log.error(LogConstants.SUNUCU_HATASI, LogContext.metot(servletRequest),
+                LogContext.endpoint(servletRequest), LogContext.kullanici(servletRequest),
+                status.value(), kod, hataId,
+                neden == null ? LogConstants.BILINMIYOR : neden.getClass().getName(),
+                LogContext.sure(servletRequest),
+                neden == null ? LogConstants.BILINMIYOR : Arrays.toString(neden.getStackTrace()));
     }
 
     private ProblemDetail problem(HttpStatusCode status, String mesaj, WebRequest request) {
