@@ -91,7 +91,6 @@ public class RaporKayitService {
         raporTuruService.uyumlulukDogrula(raporTuru, anaRaporTuru);
 
         RaporKayitEntity raporKayit = raporKayitMapper.toRaporKayitEntity(request);
-        raporKayit.setAnaRaporTuruId(anaRaporTuru);
         raporKayit.setRaporTuruId(raporTuru);
         raporKayit.setVergiKoduId(vergiKodu);
         KimlikResponseDto kimlik = kimlikService.kimlikBelirle(
@@ -106,12 +105,13 @@ public class RaporKayitService {
         raporKayit.setRaporKayitNo(raporKayitNoOlustur());
         raporKayit.setDurum(DurumEnum.KAYITLI);
 
-        return raporKayitMapper.toKayitResponse(raporKayitRepository.save(raporKayit));
+        return raporKayitMapper.toKayitResponse(raporKayitRepository.save(raporKayit), null);
     }
 
     @Transactional(readOnly = true)
     public RaporKayitResponseDto raporGoruntule(UUID id) {
-        return raporKayitMapper.toKayitResponse(raporKayitBul(id));
+        RaporKayitEntity raporKayit = raporKayitBul(id);
+        return raporKayitMapper.toKayitResponse(raporKayit, cevapKayitService.cevapKaydiGetir(raporKayit));
     }
 
 
@@ -147,15 +147,15 @@ public class RaporKayitService {
 
         raporKayitMapper.updateEntityFromDto(request, raporKayit);
 
-        raporKayit.setAnaRaporTuruId(anaRaporTuru);
         raporKayit.setRaporTuruId(raporTuru);
         raporKayit.setVergiKoduId(vergiKodu);
         raporKayit.setVergiKimlikNo(kimlik.getVergiKimlikNo());
         raporKayit.setTcKimlikNo(kimlik.getTcKimlikNo());
         raporKayit.setUnvan(kimlik.getUnvan());
 
+        RaporKayitEntity kaydedilenRapor = raporKayitRepository.save(raporKayit);
         return raporKayitMapper.toKayitResponse(
-                raporKayitRepository.save(raporKayit)
+                kaydedilenRapor, cevapKayitService.cevapKaydiGetir(kaydedilenRapor)
         );
     }
 
@@ -166,7 +166,7 @@ public class RaporKayitService {
 
         RaporKayitEntity raporKayit = raporKayitBul(id);
 
-        if (raporKayit.getCevapKayit() != null) {
+        if (cevapKayitService.cevapKaydiVarMi(raporKayit)) {
             throw BusinessRuleException.cakisma(ExceptionCodeConstants.RAPOR_ZATEN_CEVAPLANDI, MessageConstants.RAPOR_ZATEN_CEVAPLANDI);
         }
         if (raporKayit.getDurum() != DurumEnum.KAYITLI) {
@@ -174,7 +174,7 @@ public class RaporKayitService {
         }
 
         if (!RaporConstants.TEFTIS_RAPORU_ADI.equalsIgnoreCase(
-                raporKayit.getAnaRaporTuruId().getAd())) {
+                raporKayit.getRaporTuruId().getAnaRaporTuruId().getAd())) {
             throw BusinessRuleException.cakisma(ExceptionCodeConstants.CEVAP_SADECE_TEFIS_RAPORUNA, MessageConstants.CEVAP_SADECE_TEFIS_RAPORUNA);
         }
 
@@ -204,7 +204,7 @@ public class RaporKayitService {
     public void iptalEt(UUID id) {
         RaporKayitEntity raporKayit = raporKayitBul(id);
 
-        if (raporKayit.getCevapKayit() != null) {
+        if (cevapKayitService.cevapKaydiVarMi(raporKayit)) {
             throw BusinessRuleException.cakisma(ExceptionCodeConstants.CEVAP_KAYDI_OLAN_RAPOR_IPTAL_EDILEMEZ, MessageConstants.CEVAP_KAYDI_OLAN_RAPOR_IPTAL_EDILEMEZ);
         }
         raporKayitDurumService.iptalEdilebilirOldugunuDogrula(raporKayit);

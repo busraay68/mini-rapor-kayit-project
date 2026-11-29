@@ -21,10 +21,6 @@ public class RaporKayitEntity {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "ana_rapor_turu_id", nullable = false)
-    private AnaRaporTuruEntity anaRaporTuruId;
-
     @ManyToOne (fetch = FetchType.LAZY)
     @JoinColumn(name ="rapor_turu_id", nullable = false)
     private RaporTuruEntity raporTuruId;
@@ -59,8 +55,5 @@ public class RaporKayitEntity {
 
     @Enumerated(EnumType.STRING)
     private DurumEnum durum;
-
-    @OneToOne(mappedBy = "raporKayitId", cascade = CascadeType.ALL)
-    private CevapKayitEntity cevapKayit;
 
 }

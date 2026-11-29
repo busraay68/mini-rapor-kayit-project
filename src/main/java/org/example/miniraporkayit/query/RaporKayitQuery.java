@@ -71,7 +71,7 @@ public class RaporKayitQuery {
     private BooleanExpression anaRaporTuruId(java.util.UUID value) {
         return value == null
                 ? null
-                : raporKayit.anaRaporTuruId.id.eq(value);
+                : raporKayit.raporTuruId.anaRaporTuruId.id.eq(value);
     }
 
     private BooleanExpression raporTuruId(java.util.UUID value) {

@@ -17,6 +17,18 @@ public class CevapKayitService {
     private final CevapKayitRepository cevapKayitRepository;
     private final CevapKayitMapper cevapKayitMapper;
 
+    @Transactional(readOnly = true)
+    public boolean cevapKaydiVarMi(RaporKayitEntity raporKayit) {
+        return cevapKayitRepository.existsByRaporKayitId(raporKayit);
+    }
+
+    @Transactional(readOnly = true)
+    public CevapKayitResponseDto cevapKaydiGetir(RaporKayitEntity raporKayit) {
+        return cevapKayitRepository.findByRaporKayitId(raporKayit)
+                .map(cevapKayitMapper::toCevapKayitResponse)
+                .orElse(null);
+    }
+
     @Transactional
     public CevapKayitResponseDto cevapOlustur(CevapKayitRequestDto request, RaporKayitEntity raporKayit) {
         CevapKayitEntity cevapKayit = cevapKayitMapper.toCevapKayitEntity(request, raporKayit);
