@@ -1,4 +1,11 @@
 spring:
+    messages:
+        basename: messages
+        encoding: UTF-8
+        fallback-to-system-locale: false
+    web:
+        locale: tr
+        locale-resolver: accept-header
     datasource:
         url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/postgres}
         username: ${SPRING_DATASOURCE_USERNAME:postgres}
@@ -23,11 +30,10 @@ logging:
 
     level:
         root: INFO
-        org.hibernate.SQL: "OFF"
+        org.hibernate.SQL: DEBUG
         org.hibernate.orm.jdbc.bind: "OFF"
 
     pattern:
-        console: "%clr(%d{yyyy-MM-dd HH:mm:ss.SSS}){faint} | %clr(%-5level) | %clr(%-30logger{0}){cyan} | %msg %esb(%X) %n"
         file: "%d{yyyy-MM-dd HH:mm:ss.SSS} | %-5level | %-30logger{0} | %msg %esb(%X) %n"
 
     logback:
