@@ -31,23 +31,44 @@ public class OturumWebConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
+
+        registry.addInterceptor(new HandlerInterceptor() {
+            @Override
+            public boolean preHandle(HttpServletRequest request,
+                                     HttpServletResponse response,
+                                     Object handler) {
+                log.info(LogConstants.ISTEK,
+                        LogContext.metot(request),
+                        LogContext.endpoint(request));
+                return true;
+            }
+        }).addPathPatterns(ApiConstants.API_BASE_URL + "/**");
+
         registry.addInterceptor(new HandlerInterceptor() {
                     @Override
                     public boolean preHandle(HttpServletRequest request,
                                              HttpServletResponse response,
                                              Object handler) throws Exception {
+
                         if ("OPTIONS".equalsIgnoreCase(request.getMethod())) return true;
 
                         HttpSession oturum = request.getSession(false);
+
                         if (oturum != null && oturum.getAttribute(ApiConstants.OTURUM_KULLANICI_ID) instanceof UUID) {
                             return true;
                         }
 
-                        log.warn(LogConstants.ISTEK_HATASI, LogContext.metot(request),
-                                LogContext.endpoint(request), LogContext.kullanici(request),
-                                HttpServletResponse.SC_UNAUTHORIZED, ExceptionCodeConstants.OTURUM_GEREKLI,
-                                MessageConstants.OTURUM_ACMANIZ_GEREKIYOR, LogContext.sure(request));
-                        response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Lütfen giriş yapınız.");
+                        log.warn(LogConstants.ISTEK_HATASI,
+                                LogContext.metot(request),
+                                LogContext.endpoint(request),
+                                HttpServletResponse.SC_UNAUTHORIZED,
+                                ExceptionCodeConstants.OTURUM_GEREKLI,
+                                MessageConstants.OTURUM_ACMANIZ_GEREKIYOR);
+
+                        response.sendError(
+                                HttpServletResponse.SC_UNAUTHORIZED,
+                                MessageConstants.OTURUM_ACMANIZ_GEREKIYOR);
+
                         return false;
                     }
                 }).addPathPatterns("/api/**")

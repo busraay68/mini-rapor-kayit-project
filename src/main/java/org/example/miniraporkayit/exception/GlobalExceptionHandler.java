@@ -248,8 +248,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         HttpServletRequest servletRequest = request instanceof ServletWebRequest webRequest
                 ? webRequest.getRequest() : null;
         log.warn(LogConstants.ISTEK_HATASI, LogContext.metot(servletRequest),
-                LogContext.endpoint(servletRequest), LogContext.kullanici(servletRequest),
-                status.value(), kod, mesaj, LogContext.sure(servletRequest));
+                LogContext.endpoint(servletRequest), status.value(), kod, mesaj);
     }
 
     private void sunucuHatasiLogla(HttpStatusCode status, String kod, String hataId,
@@ -259,10 +258,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         Throwable neden = ex == null ? null : NestedExceptionUtils.getMostSpecificCause(ex);
 
         log.error(LogConstants.SUNUCU_HATASI, LogContext.metot(servletRequest),
-                LogContext.endpoint(servletRequest), LogContext.kullanici(servletRequest),
-                status.value(), kod, hataId,
+                LogContext.endpoint(servletRequest), status.value(), kod, hataId,
                 neden == null ? LogConstants.BILINMIYOR : neden.getClass().getName(),
-                LogContext.sure(servletRequest),
                 neden == null ? LogConstants.BILINMIYOR : Arrays.toString(neden.getStackTrace()));
     }
 
