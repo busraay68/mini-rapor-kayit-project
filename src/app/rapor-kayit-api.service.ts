@@ -93,7 +93,7 @@ export interface GirisYanit {
 @Injectable({ providedIn: 'root' })
 export class RaporKayitApiService {
   private readonly http = inject(HttpClient);
-  private readonly api = 'http://localhost:8080/api';
+  private readonly api = '/api';
 
   giris(request: { kullaniciKodu: string; sifre: string }): Observable<GirisYanit> {
     return this.http.post<GirisYanit>(`${this.api}/oturum/giris`, request);
