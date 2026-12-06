@@ -1,5 +1,6 @@
 package org.example.miniraporkayit.dto.request;
 
+import org.example.miniraporkayit.constant.MessageConstants;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PastOrPresent;
@@ -19,15 +20,15 @@ import java.time.LocalDate;
 public class CevapKayitRequestDto {
     private String raporKayitId;
 
-    @NotBlank(message = "Cevap numarası zorunludur.")
-    @Size(max = 20, message = "Cevap numarası en fazla 20 karakter olabilir.")
+    @NotBlank(message = MessageConstants.VALIDATION_CEVAP_NUMARASI_ZORUNLU)
+    @Size(max = 20, message = MessageConstants.VALIDATION_CEVAP_NUMARASI_UZUNLUK)
     private String cevapNumarasi;
 
-    @NotNull(message = "Cevap tarihi zorunludur.")
-    @PastOrPresent(message = "Cevap tarihi bugünden ileri olamaz.")
+    @NotNull(message = MessageConstants.VALIDATION_CEVAP_TARIHI_ZORUNLU)
+    @PastOrPresent(message = MessageConstants.VALIDATION_CEVAP_TARIHI_GELECEK)
     private LocalDate cevapTarihi;
 
-    @NotBlank(message = "Sonuç zorunludur.")
-    @Size(max = 255, message = "Sonuç en fazla 255 karakter olabilir.")
+    @NotBlank(message = MessageConstants.VALIDATION_SONUC_ZORUNLU)
+    @Size(max = 255, message = MessageConstants.VALIDATION_SONUC_UZUNLUK)
     private String sonuc;
 }

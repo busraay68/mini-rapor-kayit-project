@@ -36,4 +36,12 @@ out/
 ### VS Code ###
 .vscode/
 
-/logs/
+### Logs ###
+logs/
+*.log
+
+### Environment ###
+.env
+
+### macOS ###
+.DS_Store

@@ -1,5 +1,6 @@
 package org.example.miniraporkayit.dto.request;
 
+import org.example.miniraporkayit.constant.MessageConstants;
 import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -14,7 +15,7 @@ import org.example.miniraporkayit.validation.ValidTckn;
 
 public class KimlikRequestDto {
 
-    @Pattern(regexp = "\\d{10}", message = "Vergi Kimlik No 10 haneli olmalıdır.")
+    @Pattern(regexp = "\\d{10}", message = MessageConstants.VALIDATION_VKN_UZUNLUK)
     private String vergiKimlikNo;
 
     @ValidTckn

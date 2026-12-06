@@ -1,5 +1,6 @@
 package org.example.miniraporkayit.dto.request;
 
+import org.example.miniraporkayit.constant.MessageConstants;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
@@ -21,7 +22,7 @@ import java.util.UUID;
 public class RaporSorguRequestDto {
     private String raporKayitNo;
 
-    @Pattern(regexp = "\\d{10}", message = "Vergi Kimlik No 10 haneli olmalıdır.")
+    @Pattern(regexp = "\\d{10}", message = MessageConstants.VALIDATION_VKN_UZUNLUK)
     private String vergiKimlikNo;
 
     @ValidTckn

@@ -1,5 +1,6 @@
 package org.example.miniraporkayit.dto.request;
 
+import org.example.miniraporkayit.constant.MessageConstants;
 import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -12,9 +13,9 @@ import lombok.Setter;
 @AllArgsConstructor
 public class LoginRequestDto {
 
-    @NotBlank(message = "Kullanıcı kodu boş olamaz")
+    @NotBlank(message = MessageConstants.VALIDATION_KULLANICI_KODU_ZORUNLU)
     private String kullaniciKodu;
 
-    @NotBlank(message = "Şifre boş olamaz")
+    @NotBlank(message = MessageConstants.VALIDATION_SIFRE_ZORUNLU)
     private String sifre;
 }

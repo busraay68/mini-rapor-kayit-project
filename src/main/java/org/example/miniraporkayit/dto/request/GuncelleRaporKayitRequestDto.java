@@ -1,5 +1,6 @@
 package org.example.miniraporkayit.dto.request;
 
+import org.example.miniraporkayit.constant.MessageConstants;
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -16,35 +17,35 @@ import java.util.UUID;
 @AllArgsConstructor
 public class GuncelleRaporKayitRequestDto {
 
-    @Pattern(regexp = "\\d{10}", message = "Vergi Kimlik No 10 haneli olmalıdır.")
+    @Pattern(regexp = "\\d{10}", message = MessageConstants.VALIDATION_VKN_UZUNLUK)
     private String vergiKimlikNo;
 
     @ValidTckn
     private String tcKimlikNo;
 
-   private String unvan;
+    private String unvan;
 
-    @NotNull(message = "Vergi kodu zorunludur.")
+    @NotNull(message = MessageConstants.VALIDATION_VERGI_KODU_ZORUNLU)
     private UUID vergiKoduId;
 
-    @NotNull(message = "Ana rapor türü zorunludur.")
+    @NotNull(message = MessageConstants.VALIDATION_ANA_RAPOR_TURU_ZORUNLU)
     private UUID anaRaporTuruId;
 
-    @NotNull(message = "Rapor türü zorunludur.")
+    @NotNull(message = MessageConstants.VALIDATION_RAPOR_TURU_ZORUNLU)
     private UUID raporTuruId;
 
-    @NotNull(message = "Düzenleme tarihi zorunludur.")
-    @PastOrPresent(message = "Düzenleme tarihi ileri bir tarih olamaz.")
+    @NotNull(message = MessageConstants.VALIDATION_DUZENLEME_TARIHI_ZORUNLU)
+    @PastOrPresent(message = MessageConstants.VALIDATION_DUZENLEME_TARIHI_GELECEK)
     private LocalDate duzenlemeTarihi;
 
-    @NotNull(message = "Rapor tarihi zorunludur.")
-    @PastOrPresent(message = "Rapor tarihi ileri bir tarih olamaz.")
+    @NotNull(message = MessageConstants.VALIDATION_RAPOR_TARIHI_ZORUNLU)
+    @PastOrPresent(message = MessageConstants.VALIDATION_RAPOR_TARIHI_GELECEK)
     private LocalDate raporTarihi;
 
-    @NotBlank(message = "Rapor numarası zorunludur.")
-    @Size(max = 50, message = "Rapor numarası en fazla 50 karakter olabilir.")
+    @NotBlank(message = MessageConstants.VALIDATION_RAPOR_NUMARASI_ZORUNLU)
+    @Size(max = 50, message = MessageConstants.VALIDATION_RAPOR_NUMARASI_UZUNLUK)
     private String raporNumarasi;
 
-    @Size(max = 255, message = "Açıklama en fazla 255 karakter olabilir.")
+    @Size(max = 255, message = MessageConstants.VALIDATION_ACIKLAMA_UZUNLUK)
     private String aciklama;
 }

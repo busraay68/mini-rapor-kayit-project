@@ -19,6 +19,8 @@ import org.example.miniraporkayit.exception.BusinessRuleException;
 import org.example.miniraporkayit.mapper.RaporKayitMapper;
 import org.example.miniraporkayit.repository.RaporKayitRepository;
 import org.example.miniraporkayit.query.RaporKayitQuery;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -38,6 +40,7 @@ public class RaporKayitService {
     private final CevapKayitService cevapKayitService;
     private final KimlikService kimlikService;
     private final KullaniciService kullaniciService;
+    private final MessageSource messageSource;
 
     @Transactional(readOnly = true)
     public Page<RaporSorguResponseDto> raporlariSorgula(RaporSorguRequestDto request, Pageable pageable) {
@@ -231,7 +234,8 @@ public class RaporKayitService {
         raporKayitDurumService.durumGecisiniUygula(raporKayit, DurumEnum.TAHAKKUK_KESILDI);
         raporKayit.setTahakkukFisNo(tahakkukFisNo);
         raporKayitRepository.save(raporKayit);
-        return new TahakkukResponseDto(id, tahakkukFisNo, raporKayit.getDurum(), MessageConstants.TAHAKKUK_BASARILI);
+        return new TahakkukResponseDto(id, tahakkukFisNo, raporKayit.getDurum(),
+                messageSource.getMessage(MessageConstants.TAHAKKUK_BASARILI, null, LocaleContextHolder.getLocale()));
     }
 
     private RaporKayitEntity raporKayitBul(UUID id) {

@@ -5,6 +5,9 @@ import org.example.miniraporkayit.constant.ExceptionCodeConstants;
 import org.example.miniraporkayit.constant.MessageConstants;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.example.miniraporkayit.constant.LogConstants;
 import org.example.miniraporkayit.util.LogContext;
 import org.springframework.core.NestedExceptionUtils;
@@ -33,11 +36,15 @@ import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Locale;
 import java.util.UUID;
 
 @RestControllerAdvice
 @Slf4j
+@RequiredArgsConstructor
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+
+    private final MessageSource messageSource;
 
     private static final String POSTGRES_UNIQUE_VIOLATION_SQLSTATE = "23505";
 
@@ -53,7 +60,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         ProblemDetail problem = problem(status, ex.getMessage(), request);
         problem.setProperty(ApiConstants.PROBLEM_KOD, ex.getKod());
         if (ex.getAlan() != null) {
-            problem.setProperty(ApiConstants.PROBLEM_ALAN_HATALARI, Map.of(ex.getAlan(), ex.getMessage()));
+            problem.setProperty(ApiConstants.PROBLEM_ALAN_HATALARI, Map.of(ex.getAlan(), problem.getDetail()));
         }
         istemciHatasiLogla(status, ex.getKod(), ex.getMessage(), request);
         return ResponseEntity.status(status).body(problem);
@@ -66,7 +73,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         Map<String, String> alanlar = new LinkedHashMap<>();
         for (FieldError hata : ex.getBindingResult().getFieldErrors()) {
             alanlar.putIfAbsent(hata.getField(),
-                    hata.getDefaultMessage() == null ? MessageConstants.GECERSIZ_ALAN : hata.getDefaultMessage());
+                    hata.isBindingFailure() || hata.getDefaultMessage() == null
+                            ? mesajCoz(MessageConstants.GECERSIZ_ALAN) : hata.getDefaultMessage());
         }
         ProblemDetail problem = problem(HttpStatus.BAD_REQUEST, MessageConstants.FORM_ALANLARI_KONTROL, request);
         problem.setProperty(ApiConstants.PROBLEM_KOD, ExceptionCodeConstants.ALAN_DOGRULAMA);
@@ -90,7 +98,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             if (alan == null || alan.isBlank()) continue;
             for (MessageSourceResolvable hata : sonuc.getResolvableErrors()) {
                 alanlar.putIfAbsent(alan,
-                        hata.getDefaultMessage() == null ? MessageConstants.GECERSIZ_DEGER : hata.getDefaultMessage());
+                        (hata instanceof FieldError alanHatasi && alanHatasi.isBindingFailure())
+                                || hata.getDefaultMessage() == null
+                                ? mesajCoz(MessageConstants.GECERSIZ_DEGER) : hata.getDefaultMessage());
             }
         }
         ProblemDetail problem = problem(HttpStatus.BAD_REQUEST, MessageConstants.ISTEK_PARAMETRELERI_KONTROL, request);
@@ -192,8 +202,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         if (problem.getProperties() == null || !problem.getProperties().containsKey(ApiConstants.PROBLEM_KOD)) {
             problem.setProperty(ApiConstants.PROBLEM_KOD, kod);
         }
+        problem.setTitle(baslikCoz(status));
+        problem.setDetail(mesajCoz(status.is5xxServerError()
+                ? MessageConstants.SUNUCU_HATASI : MessageConstants.API_HATA_ON_EKI + kod));
         if (status.is5xxServerError()) {
-            problem.setDetail(MessageConstants.SUNUCU_HATASI);
             if (problem.getProperties() == null || !problem.getProperties().containsKey(ApiConstants.PROBLEM_HATA_ID)) {
                 String hataId = UUID.randomUUID().toString();
                 problem.setProperty(ApiConstants.PROBLEM_HATA_ID, hataId);
@@ -233,22 +245,19 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     private String guvenliMvcMesaji(String kod) {
+        return MessageConstants.API_HATA_ON_EKI + kod;
+    }
 
-        return switch (kod) {
-            case ExceptionCodeConstants.ALAN_DOGRULAMA -> MessageConstants.FORM_ALANLARI_KONTROL;
-            case ExceptionCodeConstants.PARAMETRE_DOGRULAMA -> MessageConstants.ISTEK_PARAMETRELERI_KONTROL;
-            case ExceptionCodeConstants.GECERSIZ_JSON -> MessageConstants.GECERSIZ_JSON;
-            case ExceptionCodeConstants.GECERSIZ_PARAMETRE -> MessageConstants.GECERSIZ_PARAMETRE;
-            case ExceptionCodeConstants.OTURUM_GEREKLI -> MessageConstants.GIRIS_YAPILMAMIS;
-            default -> MessageConstants.ISTEK_ISLENEMEDI;
-        };
+    private String mesajCoz(String anahtar) {
+        return messageSource.getMessage(anahtar, null, LocaleContextHolder.getLocale());
     }
 
     private void istemciHatasiLogla(HttpStatusCode status, String kod, String mesaj, WebRequest request) {
         HttpServletRequest servletRequest = request instanceof ServletWebRequest webRequest
                 ? webRequest.getRequest() : null;
         log.warn(LogConstants.ISTEK_HATASI, LogContext.metot(servletRequest),
-                LogContext.endpoint(servletRequest), status.value(), kod, mesaj);
+                LogContext.endpoint(servletRequest), status.value(), kod,
+                messageSource.getMessage(mesaj, null, Locale.forLanguageTag("tr")));
     }
 
     private void sunucuHatasiLogla(HttpStatusCode status, String kod, String hataId,
@@ -264,8 +273,17 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     private ProblemDetail problem(HttpStatusCode status, String mesaj, WebRequest request) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, mesaj);
-        problem.setTitle(switch (status.value()) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, mesajCoz(mesaj));
+        problem.setTitle(baslikCoz(status));
+        String aciklama = request.getDescription(false);
+        if (aciklama.startsWith("uri=")) {
+            problem.setInstance(URI.create(aciklama.substring(4)));
+        }
+        return problem;
+    }
+
+    private String baslikCoz(HttpStatusCode status) {
+        return mesajCoz(switch (status.value()) {
             case 400 -> MessageConstants.BASLIK_GECERSIZ_ISTEK;
             case 401 -> MessageConstants.BASLIK_OTURUM_GEREKLI;
             case 403 -> MessageConstants.BASLIK_ERISIM_ENGELLENDI;
@@ -275,10 +293,5 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             case 415 -> MessageConstants.BASLIK_MEDYA_TURU_DESTEKLENMIYOR;
             default -> status.is5xxServerError() ? MessageConstants.BASLIK_SUNUCU_HATASI : MessageConstants.BASLIK_ISLEM_BASARISIZ;
         });
-        String aciklama = request.getDescription(false);
-        if (aciklama.startsWith("uri=")) {
-            problem.setInstance(URI.create(aciklama.substring(4)));
-        }
-        return problem;
     }
 }
