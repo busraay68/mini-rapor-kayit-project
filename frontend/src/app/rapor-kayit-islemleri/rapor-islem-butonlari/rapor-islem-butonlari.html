@@ -1,0 +1,55 @@
+<div class="toolbar-actions flex flex-wrap gap-2 justify-content-end">
+  <p-button
+    [rounded]="true"
+    [label]="'action.new' | translate"
+    icon="pi pi-plus"
+    severity="success"
+    [disabled]="yukleniyor()"
+    (onClick)="islem.emit('ekle')"
+  />
+  <p-button
+    [rounded]="true"
+    [label]="'action.assessment' | translate"
+    icon="pi pi-check-circle"
+    severity="warn"
+    [outlined]="true"
+    [disabled]="!tahakkukUygun || yukleniyor()"
+    (onClick)="islem.emit('tahakkuk')"
+  />
+  <p-button
+    [rounded]="true"
+    [label]="'action.response' | translate"
+    icon="pi pi-file-edit"
+    severity="info"
+    [outlined]="true"
+    [disabled]="!cevapUygun || yukleniyor()"
+    (onClick)="islem.emit('cevap')"
+  />
+  <p-button
+    [rounded]="true"
+    [label]="'action.update' | translate"
+    icon="pi pi-pencil"
+    severity="secondary"
+    [outlined]="true"
+    [disabled]="!kayitli || yukleniyor()"
+    (onClick)="islem.emit('guncelle')"
+  />
+  <p-button
+    [rounded]="true"
+    [label]="'action.cancelReport' | translate"
+    icon="pi pi-times-circle"
+    severity="danger"
+    [outlined]="true"
+    [disabled]="!kayitli || yukleniyor()"
+    (onClick)="islem.emit('iptal')"
+  />
+  <p-button
+    [rounded]="true"
+    [label]="'action.view' | translate"
+    icon="pi pi-eye"
+    severity="contrast"
+    [outlined]="true"
+    [disabled]="!kayit() || yukleniyor()"
+    (onClick)="islem.emit('goruntule')"
+  />
+</div>

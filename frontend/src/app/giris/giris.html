@@ -1,0 +1,44 @@
+<section class="login-page">
+  <div class="login-visual" aria-hidden="true"></div>
+  <div class="login-panel">
+    <form [formGroup]="loginForm" (ngSubmit)="girisYap()" class="login-form">
+      <div class="field">
+        <label for="loginKimlik">{{ 'field.kullaniciKodu' | translate }}</label>
+        <input
+          pInputText
+          id="loginKimlik"
+          class="w-full"
+          formControlName="kullaniciKodu"
+          autocomplete="username"
+          [placeholder]="'placeholder.userCode' | translate"
+        />
+        @if (hata('kullaniciKodu'); as mesaj) {
+          <small class="text-red-500">{{ mesaj }}</small>
+        }
+      </div>
+      <div class="field">
+        <label for="loginSifre">{{ 'field.sifre' | translate }}</label>
+        <input
+          pInputText
+          id="loginSifre"
+          type="password"
+          class="w-full"
+          formControlName="sifre"
+          autocomplete="current-password"
+          [placeholder]="'placeholder.password' | translate"
+        />
+        @if (hata('sifre'); as mesaj) {
+          <small class="text-red-500">{{ mesaj }}</small>
+        }
+        <small class="login-hint"></small>
+      </div>
+      <p-button
+        type="submit"
+        [label]="'common.signIn' | translate"
+        [loading]="girisYukleniyor"
+        [disabled]="loginForm.invalid || girisYukleniyor"
+        styleClass="login-submit w-full"
+      ></p-button>
+    </form>
+  </div>
+</section>

@@ -1,0 +1,77 @@
+@if (!hazir) {
+  <p>{{ (yuklemeHatasi ? 'page.referencesUnavailable' : 'page.loadingForm') | translate }}</p>
+} @else {
+  <div class="grid m-0" [formGroup]="form">
+    @for (alan of alanlar; track alan.ad) {
+      <div [class]="alan.genis ? 'field col-12' : 'field col-12 md:col-6'">
+        <label [for]="alan.ad">{{ alan.etiket | translate }}{{ alan.zorunlu ? ' *' : '' }}</label>
+        @switch (alan.tur) {
+          @case ('metin') {
+            <input
+              pInputText
+              [id]="alan.ad"
+              [formControl]="form.controls[alan.ad]"
+              [maxlength]="alan.uzunluk || 255"
+              [readonly]="alan.ad === 'unvan'"
+              [attr.inputmode]="
+                alan.ad === 'tcKimlikNo' || alan.ad === 'vergiKimlikNo' ? 'numeric' : null
+              "
+              class="w-full"
+            />
+          }
+          @case ('secim') {
+            <p-select
+              [inputId]="alan.ad"
+              [formControl]="form.controls[alan.ad]"
+              [options]="
+                alan.ad === 'vergiKoduId'
+                  ? vergiKodlari
+                  : alan.ad === 'anaRaporTuruId'
+                    ? anaTurler
+                    : raporTurleri
+              "
+              [optionLabel]="alan.ad === 'vergiKoduId' ? 'etiket' : 'ad'"
+              optionValue="id"
+              [placeholder]="
+                alan.ad === 'raporTuruId'
+                  ? ('placeholder.selectReportType' | translate)
+                  : ('placeholder.selectField' | translate: { field: (alan.etiket | translate) })
+              "
+              [filter]="alan.ad === 'vergiKoduId'"
+              appendTo="body"
+              class="w-full"
+            />
+          }
+          @case ('tarih') {
+            <p-datepicker
+              [inputId]="alan.ad"
+              [formControl]="form.controls[alan.ad]"
+              dataType="string"
+              dateFormat="yy-mm-dd"
+              [placeholder]="'placeholder.isoDate' | translate"
+              [showIcon]="true"
+              [readonlyInput]="false"
+              [maxDate]="bugun"
+              appendTo="body"
+              styleClass="w-full"
+              inputStyleClass="w-full"
+            />
+          }
+          @case ('aciklama') {
+            <textarea
+              pTextarea
+              [id]="alan.ad"
+              [formControl]="form.controls[alan.ad]"
+              [maxlength]="alan.uzunluk || 255"
+              rows="3"
+              class="w-full"
+            ></textarea>
+          }
+        }
+        @if (hata(alan.ad); as mesaj) {
+          <small class="text-red-500">{{ mesaj }}</small>
+        }
+      </div>
+    }
+  </div>
+}

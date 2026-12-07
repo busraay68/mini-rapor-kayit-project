@@ -1,0 +1,17 @@
+<p-toast></p-toast>
+<p-confirmDialog></p-confirmDialog>
+
+<div class="language-switch">
+  <p-selectbutton
+    [options]="diller"
+    [ngModel]="translate.currentLang()"
+    (ngModelChange)="dilDegistir($event)"
+    optionLabel="label"
+    optionValue="value"
+    [allowEmpty]="false"
+    [ariaLabel]="'common.language' | translate"
+    size="small"
+  />
+</div>
+
+<router-outlet />

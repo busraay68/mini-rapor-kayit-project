@@ -1,0 +1,20 @@
+@if (oturumKontrolEdiliyor) {
+  <div class="login-loading">{{ 'common.sessionCheck' | translate }}</div>
+} @else if (kullanici) {
+  <main class="page-shell">
+    <header class="top-bar">
+      <div class="user-info">
+        <span>{{ 'common.currentUser' | translate }}</span>
+        <img src="/profil.png" [attr.alt]="'common.profile' | translate" class="profil-foto" />
+        <p-button
+          [label]="'common.logout' | translate"
+          icon="pi pi-sign-out"
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="cikisYap()"
+        />
+      </div>
+    </header>
+    <router-outlet />
+  </main>
+}

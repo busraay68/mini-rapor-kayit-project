@@ -1,0 +1,267 @@
+<section class="panel">
+  <h1 class="panel-title">{{ 'page.searchCriteria' | translate }}</h1>
+  <form class="query-form grid" [formGroup]="queryForm" (ngSubmit)="sorgula()">
+    @for (alan of metinFiltreleri; track alan.ad) {
+      <div class="field col-12 md:col-6 xl:col-4">
+        <label [for]="alan.ad">{{ alan.etiket | translate }}</label>
+        <input
+          pInputText
+          [id]="alan.ad"
+          [formControl]="queryForm.controls[alan.ad]"
+          [maxlength]="alan.uzunluk"
+          [attr.inputmode]="alan.ad === 'raporKayitNo' ? null : 'numeric'"
+        />
+        @if (alanHatasi(alan.ad); as hata) {
+          <small class="text-red-500">{{ hata }}</small>
+        }
+      </div>
+    }
+    <div class="field col-12 md:col-6 xl:col-4">
+      <label for="baslangicTarihi">{{ 'field.duzenlemeTarihAraligi' | translate }}</label>
+      <div class="date-inputs tarih-araligi">
+        <p-datepicker
+          inputId="baslangicTarihi"
+          formControlName="baslangicTarihi"
+          [ariaLabel]="'field.baslangicTarihi' | translate"
+          dataType="string"
+          dateFormat="yy-mm-dd"
+          [placeholder]="'placeholder.isoDate' | translate"
+          [maxDate]="bugunDate"
+          [showIcon]="true"
+          [readonlyInput]="true"
+          appendTo="body"
+          styleClass="w-full"
+          inputStyleClass="w-full"
+        />
+        <span>–</span>
+        <p-datepicker
+          inputId="bitisTarihi"
+          formControlName="bitisTarihi"
+          [ariaLabel]="'field.bitisTarihi' | translate"
+          dataType="string"
+          dateFormat="yy-mm-dd"
+          [placeholder]="'placeholder.isoDate' | translate"
+          [maxDate]="bugunDate"
+          [showIcon]="true"
+          [readonlyInput]="true"
+          appendTo="body"
+          styleClass="w-full"
+          inputStyleClass="w-full"
+        />
+      </div>
+      @if (tarihHatasi) {
+        <small class="text-red-500">{{ tarihHatasi | translate }}</small>
+      }
+      @if (tarihAlanHatasi('baslangicTarihi'); as hata) {
+        <small class="text-red-500">{{ hata }}</small>
+      }
+      @if (tarihAlanHatasi('bitisTarihi'); as hata) {
+        <small class="text-red-500">{{ hata }}</small>
+      }
+    </div>
+    <div class="field col-12 md:col-6 xl:col-4">
+      <label for="anaRaporTuruId">{{ 'field.anaRaporTuruId' | translate }}</label>
+      <p-select
+        inputId="anaRaporTuruId"
+        formControlName="anaRaporTuruId"
+        [options]="anaTurListesi"
+        optionLabel="ad"
+        optionValue="id"
+        [placeholder]="'placeholder.selectCategory' | translate"
+        [showClear]="true"
+        appendTo="body"
+        class="w-full"
+      />
+      @if (secimHatasi('anaRaporTuruId'); as hata) {
+        <small class="text-red-500">{{ hata }}</small>
+      }
+    </div>
+    <div class="field col-12 md:col-6 xl:col-4">
+      <label for="raporTuruId">{{ 'field.raporTuruId' | translate }}</label>
+      <p-select
+        inputId="raporTuruId"
+        formControlName="raporTuruId"
+        [options]="raporTurleri"
+        optionLabel="ad"
+        optionValue="id"
+        [showClear]="true"
+        appendTo="body"
+        class="w-full"
+        [placeholder]="'placeholder.selectReportType' | translate"
+      />
+      @if (secimHatasi('raporTuruId'); as hata) {
+        <small class="text-red-500">{{ hata }}</small>
+      }
+    </div>
+    <div class="field col-12 md:col-6 xl:col-4">
+      <label for="durum">{{ 'field.durum' | translate }}</label>
+      <p-select
+        inputId="durum"
+        formControlName="durum"
+        [options]="durumSecenekleri()"
+        optionLabel="label"
+        optionValue="value"
+        [placeholder]="'common.choose' | translate"
+        [showClear]="true"
+        appendTo="body"
+        class="w-full"
+      />
+      @if (secimHatasi('durum'); as hata) {
+        <small class="text-red-500">{{ hata }}</small>
+      }
+    </div>
+    <div class="form-actions col-12 flex justify-content-end gap-2">
+      <p-button
+        [label]="'common.clear' | translate"
+        icon="pi pi-filter-slash"
+        severity="secondary"
+        [text]="true"
+        (onClick)="temizle()"
+      />
+      <p-button
+        [label]="'common.search' | translate"
+        icon="pi pi-search"
+        type="submit"
+        [loading]="yukleniyor"
+      />
+    </div>
+  </form>
+</section>
+
+<section class="panel result-panel">
+  <h2 class="panel-title">{{ 'page.searchResults' | translate }}</h2>
+  <div class="result-toolbar">
+    <p-multiselect
+      [options]="sutunSecenekleri()"
+      optionLabel="label"
+      optionValue="value"
+      [(ngModel)]="secilenSutunlar"
+      (ngModelChange)="sutunDegistir($event)"
+      [filter]="true"
+      [maxSelectedLabels]="0"
+      [placeholder]="'common.filterColumns' | translate"
+      [selectedItemsLabel]="'common.selectedColumns' | translate"
+      appendTo="body"
+      styleClass="column-multiselect"
+      [style]="{ width: '205px' }"
+    />
+    <app-rapor-islem-butonlari
+      [kayit]="seciliKayit"
+      [yukleniyor]="yukleniyor"
+      (islem)="islemYap($event)"
+    />
+  </div>
+  <div class="page-size flex align-items-center gap-2">
+    <label for="sayfaBoyutu">{{ 'common.rowsPerPage' | translate }}</label>
+    <p-select
+      inputId="sayfaBoyutu"
+      [options]="sayfaBoyutlari"
+      [ngModel]="sayfaBoyutu"
+      (ngModelChange)="boyutDegistir($event)"
+      appendTo="body"
+    />
+  </div>
+  <div class="table-wrapper">
+    <p-table
+      [value]="sonuc?.content || []"
+      selectionMode="single"
+      [(selection)]="seciliKayit"
+      dataKey="id"
+      styleClass="p-datatable-striped p-datatable-gridlines rapor-sonuc-tablosu"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          @for (sutun of sutunlar; track sutun) {
+            <th
+              class="white-space-nowrap"
+              [hidden]="!gorunenSutunlar.has(sutun)"
+              [style.min-width]="sutunGenislikleri[sutun]"
+            >
+              {{ (sutun === 'sec' ? 'common.select' : 'field.' + sutun) | translate }}
+            </th>
+          }
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-kayit>
+        <tr [pSelectableRow]="kayit">
+          @for (sutun of sutunlar; track sutun) {
+            <td
+              class="white-space-nowrap"
+              [hidden]="!gorunenSutunlar.has(sutun)"
+              [style.min-width]="sutunGenislikleri[sutun]"
+            >
+              @switch (sutun) {
+                @case ('sec') {
+                  <p-tableRadioButton [value]="kayit" />
+                }
+                @case ('duzenlemeTarihi') {
+                  {{ kayit.duzenlemeTarihi | date: 'dd.MM.yyyy' : '' : 'tr' }}
+                }
+                @case ('durum') {
+                  <div class="flex justify-content-center">
+                    <p-button
+                      [label]="durumYaz(kayit)"
+                      [severity]="durumRengi(kayit)"
+                      [rounded]="true"
+                      size="small"
+                      [style]="{
+                        'pointer-events': 'none',
+                        'white-space': 'nowrap',
+                        'min-width': '12rem',
+                        'justify-content': 'center',
+                      }"
+                    />
+                  </div>
+                }
+                @default {
+                  {{ hucreDegeri(kayit, sutun) }}
+                }
+              }
+            </td>
+          }
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td class="empty-state" [attr.colspan]="gorunenSutunlar.size">
+            {{
+              (yukleniyor
+                ? 'common.loading'
+                : sorguHatasi
+                  ? 'page.searchFailed'
+                  : sorgulandi
+                    ? 'page.searchEmpty'
+                    : 'page.searchBefore'
+              ) | translate
+            }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+  @if (sonuc) {
+    <div class="pagination">
+      <span
+        >{{ 'common.records' | translate: { count: sonuc.totalElements } }} ·
+        {{ 'common.page' | translate: { current: sayfa + 1, total: sonuc.totalPages || 1 } }}</span
+      >
+      <p-button
+        [label]="'common.previous' | translate"
+        icon="pi pi-angle-left"
+        severity="secondary"
+        [outlined]="true"
+        [disabled]="sayfa <= 0 || yukleniyor"
+        (onClick)="sorgula(sayfa - 1)"
+      />
+      <p-button
+        [label]="'common.next' | translate"
+        icon="pi pi-angle-right"
+        iconPos="right"
+        severity="secondary"
+        [outlined]="true"
+        [disabled]="sayfa + 1 >= sonuc.totalPages || yukleniyor"
+        (onClick)="sorgula(sayfa + 1)"
+      />
+    </div>
+  }
+</section>

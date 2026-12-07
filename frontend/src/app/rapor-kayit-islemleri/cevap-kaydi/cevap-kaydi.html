@@ -1,0 +1,91 @@
+<section class="panel form-page">
+  <h1 class="panel-title">{{ 'page.createResponse' | translate }}</h1>
+  @if (kayit; as rapor) {
+    <dl class="detail-grid">
+      <div>
+        <dt>{{ 'field.raporKayitNo' | translate }}</dt>
+        <dd>{{ rapor.raporKayitNo }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'field.anaRaporTuruId' | translate }}</dt>
+        <dd>{{ rapor.anaRaporTuruAdi }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'field.raporTuruId' | translate }}</dt>
+        <dd>{{ rapor.raporTuruAdi }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'field.raporTarihi' | translate }}</dt>
+        <dd>{{ rapor.raporTarihi | date: 'dd.MM.yyyy' : '' : 'tr' }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'field.durum' | translate }}</dt>
+        <dd>{{ 'durum.' + rapor.durum | translate }}</dd>
+      </div>
+    </dl>
+    <form [formGroup]="form" (ngSubmit)="kaydet()" class="create-form answer-form">
+      @for (alan of alanlar; track alan.ad) {
+        <div [class]="alan.ad === 'sonuc' ? 'field full-field' : 'field'">
+          <label [for]="alan.ad">{{ alan.etiket | translate }} *</label>
+          @switch (alan.tur) {
+            @case ('tarih') {
+              <p-datepicker
+                [inputId]="alan.ad"
+                [formControl]="form.controls[alan.ad]"
+                dataType="string"
+                dateFormat="yy-mm-dd"
+                [placeholder]="'placeholder.isoDate' | translate"
+                [showIcon]="true"
+                [readonlyInput]="true"
+                [minDate]="ilkCevapTarihi"
+                [maxDate]="bugunDate"
+                appendTo="body"
+                styleClass="w-full"
+                inputStyleClass="w-full"
+              />
+            }
+            @case ('metin') {
+              <input
+                pInputText
+                [id]="alan.ad"
+                [formControl]="form.controls[alan.ad]"
+                maxlength="20"
+                class="w-full"
+              />
+            }
+            @case ('aciklama') {
+              <textarea
+                pTextarea
+                [id]="alan.ad"
+                [formControl]="form.controls[alan.ad]"
+                maxlength="255"
+                rows="4"
+                class="w-full"
+              ></textarea>
+            }
+          }
+          @if (hata(alan.ad); as mesaj) {
+            <small class="text-red-500">{{ mesaj }}</small>
+          }
+        </div>
+      }
+      <div class="dialog-actions full-field">
+        <p-button
+          [label]="'common.cancel' | translate"
+          severity="secondary"
+          [text]="true"
+          (onClick)="vazgec()"
+        />
+        <p-button
+          [label]="'common.save' | translate"
+          icon="pi pi-save"
+          type="submit"
+          [loading]="yukleniyor"
+          [disabled]="yukleniyor"
+        />
+      </div>
+    </form>
+  } @else {
+    <p class="query-form">{{ 'page.loadingReport' | translate }}</p>
+  }
+</section>

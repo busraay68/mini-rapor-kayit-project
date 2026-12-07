@@ -1,0 +1,19 @@
+FROM node:22-bookworm-slim AS build
+
+WORKDIR /app
+
+COPY package*.json ./
+
+RUN npm ci
+
+COPY . .
+
+RUN npm run build -- --configuration production --output-path=dist/docker
+
+FROM nginx:alpine
+
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+COPY --from=build /app/dist/docker/browser/ /usr/share/nginx/html/
+
+EXPOSE 80

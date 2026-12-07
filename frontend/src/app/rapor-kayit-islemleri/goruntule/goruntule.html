@@ -1,0 +1,45 @@
+<section class="panel form-page">
+  <h1 class="panel-title">{{ 'page.details' | translate }}</h1>
+  @if (kayit; as rapor) {
+    <dl class="detail-grid">
+      @for (alan of alanlar; track alan.alan) {
+        <div [class.detail-wide]="alan.genis">
+          <dt>{{ alan.baslik | translate }}</dt>
+          <dd>{{ detayDegeri(rapor, alan.alan) }}</dd>
+        </div>
+      }
+    </dl>
+    @if (rapor.cevapKayit; as cevap) {
+      <section class="answer-detail">
+        <h3>{{ 'page.response' | translate }}</h3>
+        <dl class="detail-grid">
+          <div>
+            <dt>{{ 'field.cevapNumarasi' | translate }}</dt>
+            <dd>{{ cevap.cevapNumarasi }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'field.cevapTarihi' | translate }}</dt>
+            <dd>{{ cevap.cevapTarihi | date: 'dd.MM.yyyy' : '' : 'tr' }}</dd>
+          </div>
+          <div class="detail-wide">
+            <dt>{{ 'field.sonuc' | translate }}</dt>
+            <dd>{{ cevap.sonuc }}</dd>
+          </div>
+        </dl>
+      </section>
+    }
+  } @else {
+    <p class="query-form">
+      {{ (yuklemeHatasi ? 'page.reportLoadFailed' : 'page.loadingReport') | translate }}
+    </p>
+  }
+  <div class="dialog-actions form-alt-actions">
+    <p-button
+      [label]="'common.back' | translate"
+      icon="pi pi-arrow-left"
+      severity="secondary"
+      [outlined]="true"
+      routerLink="/rapor-kayit-islemleri/sorgula"
+    />
+  </div>
+</section>
