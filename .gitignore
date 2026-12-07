@@ -1,0 +1,8 @@
+.env
+*.dump
+/backend/logs/
+.DS_Store
+.idea/
+*.log
+logs/
+.sonar/
