@@ -1,0 +1,45 @@
+spring:
+    messages:
+        basename: messages
+        encoding: UTF-8
+        fallback-to-system-locale: false
+    web:
+        locale: tr
+        locale-resolver: accept-header
+    datasource:
+        url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/postgres}
+        username: ${SPRING_DATASOURCE_USERNAME:postgres}
+        password: ${SPRING_DATASOURCE_PASSWORD}
+    jpa:
+        hibernate:
+            ddl-auto: update
+        properties:
+            hibernate:
+                format_sql: true
+                default_batch_fetch_size: 100
+        show-sql: false
+    yaml:
+        name: mini-rapor-kayit
+    output:
+        ansi:
+            enabled: always
+
+logging:
+    file:
+        name: logs/mini-rapor-kayit.log
+
+    level:
+        root: INFO
+        org.hibernate.SQL: DEBUG
+        org.hibernate.orm.jdbc.bind: "OFF"
+
+    pattern:
+        file: "%d{yyyy-MM-dd HH:mm:ss.SSS} | %-5level | %-30logger{0} | %msg %esb(%X) %n"
+
+    logback:
+        rollingpolicy:
+            file-name-pattern: "logs/archive/%d{yyyy-MM-dd_HH}.%i.log.zip"
+            max-file-size: 10MB
+            max-history: 720
+            total-size-cap: 1GB
+            clean-history-on-start: true
