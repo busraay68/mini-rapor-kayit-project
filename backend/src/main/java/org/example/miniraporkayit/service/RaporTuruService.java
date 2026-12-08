@@ -1,7 +1,5 @@
 package org.example.miniraporkayit.service;
 import org.example.miniraporkayit.constant.ExceptionCodeConstants;
-import org.example.miniraporkayit.constant.MessageConstants;
-
 import lombok.RequiredArgsConstructor;
 import org.example.miniraporkayit.exception.BusinessRuleException;
 import org.example.miniraporkayit.dto.response.RaporTuruResponseDto;
@@ -30,12 +28,12 @@ public class RaporTuruService {
 
     public RaporTuruEntity entityBul(UUID id) {
         return raporTuruRepository.findById(id)
-                .orElseThrow(() -> BusinessRuleException.dogrulama(ExceptionCodeConstants.GECERSIZ_RAPOR_TURU, MessageConstants.GECERSIZ_RAPOR_TURU));
+                .orElseThrow(() -> BusinessRuleException.dogrulama(ExceptionCodeConstants.GECERSIZ_RAPOR_TURU));
     }
 
     public void uyumlulukDogrula(RaporTuruEntity raporTuru, AnaRaporTuruEntity anaRaporTuru) {
         if (!raporTuru.getAnaRaporTuruId().getId().equals(anaRaporTuru.getId())) {
-            throw BusinessRuleException.dogrulama(ExceptionCodeConstants.RAPOR_TURU_ANA_TUR_UYUMSUZ, MessageConstants.RAPOR_TURU_ANA_TUR_UYUMSUZ);
+            throw BusinessRuleException.dogrulama(ExceptionCodeConstants.RAPOR_TURU_ANA_TUR_UYUMSUZ);
         }
     }
 }

@@ -1,6 +1,5 @@
 package org.example.miniraporkayit.service;
 import org.example.miniraporkayit.constant.ExceptionCodeConstants;
-import org.example.miniraporkayit.constant.MessageConstants;
 import lombok.RequiredArgsConstructor;
 import org.example.miniraporkayit.exception.BusinessRuleException;
 import org.example.miniraporkayit.dto.response.AnaRaporTuruResponseDto;
@@ -28,6 +27,6 @@ public class AnaRaporTuruService {
 
     public AnaRaporTuruEntity entityBul(UUID id) {
         return anaRaporTuruRepository.findById(id)
-                .orElseThrow(() -> BusinessRuleException.dogrulama(ExceptionCodeConstants.GECERSIZ_ANA_RAPOR_TURU, MessageConstants.GECERSIZ_ANA_RAPOR_TURU));
+                .orElseThrow(() -> BusinessRuleException.dogrulama(ExceptionCodeConstants.GECERSIZ_ANA_RAPOR_TURU));
     }
 }

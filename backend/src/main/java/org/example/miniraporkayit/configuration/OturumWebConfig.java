@@ -7,7 +7,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.example.miniraporkayit.constant.ApiConstants;
 import org.example.miniraporkayit.constant.ExceptionCodeConstants;
 import org.example.miniraporkayit.constant.LogConstants;
-import org.example.miniraporkayit.constant.MessageConstants;
 import org.example.miniraporkayit.exception.BusinessRuleException;
 import org.example.miniraporkayit.util.LogContext;
 import org.springframework.context.annotation.Configuration;
@@ -56,8 +55,7 @@ public class OturumWebConfig implements WebMvcConfigurer {
                             return true;
                         }
 
-                        throw BusinessRuleException.yetkisiz(ExceptionCodeConstants.OTURUM_GEREKLI,
-                                MessageConstants.OTURUM_ACMANIZ_GEREKIYOR);
+                        throw BusinessRuleException.yetkisiz(ExceptionCodeConstants.OTURUM_GEREKLI);
                     }
                 }).addPathPatterns(ApiConstants.API_BASE_URL + "/**")
                 .excludePathPatterns(

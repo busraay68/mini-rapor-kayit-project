@@ -1,7 +1,7 @@
 package org.example.miniraporkayit.dto.request;
 
-import org.example.miniraporkayit.constant.MessageConstants;
 import jakarta.validation.constraints.*;
+import org.example.miniraporkayit.constant.MessageKeyConstants;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -17,7 +17,7 @@ import java.util.UUID;
 @AllArgsConstructor
 public class GuncelleRaporKayitRequestDto {
 
-    @Pattern(regexp = "\\d{10}", message = MessageConstants.VALIDATION_VKN_UZUNLUK)
+    @Pattern(regexp = "\\d{10}", message = MessageKeyConstants.VALIDATION_VKN_LENGTH)
     private String vergiKimlikNo;
 
     @ValidTckn
@@ -25,27 +25,27 @@ public class GuncelleRaporKayitRequestDto {
 
     private String unvan;
 
-    @NotNull(message = MessageConstants.VALIDATION_VERGI_KODU_ZORUNLU)
+    @NotNull(message = MessageKeyConstants.VALIDATION_VERGI_KODU_ID_REQUIRED)
     private UUID vergiKoduId;
 
-    @NotNull(message = MessageConstants.VALIDATION_ANA_RAPOR_TURU_ZORUNLU)
+    @NotNull(message = MessageKeyConstants.VALIDATION_ANA_RAPOR_TURU_ID_REQUIRED)
     private UUID anaRaporTuruId;
 
-    @NotNull(message = MessageConstants.VALIDATION_RAPOR_TURU_ZORUNLU)
+    @NotNull(message = MessageKeyConstants.VALIDATION_RAPOR_TURU_ID_REQUIRED)
     private UUID raporTuruId;
 
-    @NotNull(message = MessageConstants.VALIDATION_DUZENLEME_TARIHI_ZORUNLU)
-    @PastOrPresent(message = MessageConstants.VALIDATION_DUZENLEME_TARIHI_GELECEK)
+    @NotNull(message = MessageKeyConstants.VALIDATION_DUZENLEME_TARIHI_REQUIRED)
+    @PastOrPresent(message = MessageKeyConstants.VALIDATION_DUZENLEME_TARIHI_FUTURE)
     private LocalDate duzenlemeTarihi;
 
-    @NotNull(message = MessageConstants.VALIDATION_RAPOR_TARIHI_ZORUNLU)
-    @PastOrPresent(message = MessageConstants.VALIDATION_RAPOR_TARIHI_GELECEK)
+    @NotNull(message = MessageKeyConstants.VALIDATION_RAPOR_TARIHI_REQUIRED)
+    @PastOrPresent(message = MessageKeyConstants.VALIDATION_RAPOR_TARIHI_FUTURE)
     private LocalDate raporTarihi;
 
-    @NotBlank(message = MessageConstants.VALIDATION_RAPOR_NUMARASI_ZORUNLU)
-    @Size(max = 50, message = MessageConstants.VALIDATION_RAPOR_NUMARASI_UZUNLUK)
+    @NotBlank(message = MessageKeyConstants.VALIDATION_RAPOR_NUMARASI_REQUIRED)
+    @Size(max = 50, message = MessageKeyConstants.VALIDATION_RAPOR_NUMARASI_MAX_LENGTH)
     private String raporNumarasi;
 
-    @Size(max = 255, message = MessageConstants.VALIDATION_ACIKLAMA_UZUNLUK)
+    @Size(max = 255, message = MessageKeyConstants.VALIDATION_ACIKLAMA_MAX_LENGTH)
     private String aciklama;
 }

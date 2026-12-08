@@ -1,7 +1,7 @@
 package org.example.miniraporkayit.dto.request;
 
-import org.example.miniraporkayit.constant.MessageConstants;
 import jakarta.validation.constraints.Pattern;
+import org.example.miniraporkayit.constant.MessageKeyConstants;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -15,7 +15,7 @@ import org.example.miniraporkayit.validation.ValidTckn;
 
 public class KimlikRequestDto {
 
-    @Pattern(regexp = "\\d{10}", message = MessageConstants.VALIDATION_VKN_UZUNLUK)
+    @Pattern(regexp = "\\d{10}", message = MessageKeyConstants.VALIDATION_VKN_LENGTH)
     private String vergiKimlikNo;
 
     @ValidTckn

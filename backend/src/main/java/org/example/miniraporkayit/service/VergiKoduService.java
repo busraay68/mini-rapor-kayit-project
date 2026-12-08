@@ -1,7 +1,5 @@
 package org.example.miniraporkayit.service;
 import org.example.miniraporkayit.constant.ExceptionCodeConstants;
-import org.example.miniraporkayit.constant.MessageConstants;
-
 import lombok.RequiredArgsConstructor;
 import org.example.miniraporkayit.exception.BusinessRuleException;
 import org.example.miniraporkayit.dto.response.VergiKoduResponseDto;
@@ -29,6 +27,6 @@ public class VergiKoduService {
 
     public VergiKoduEntity entityBul(UUID id) {
         return vergiKoduRepository.findById(id)
-                .orElseThrow(() -> BusinessRuleException.dogrulama(ExceptionCodeConstants.GECERSIZ_VERGI_KODU, MessageConstants.GECERSIZ_VERGI_KODU));
+                .orElseThrow(() -> BusinessRuleException.dogrulama(ExceptionCodeConstants.GECERSIZ_VERGI_KODU));
     }
 }

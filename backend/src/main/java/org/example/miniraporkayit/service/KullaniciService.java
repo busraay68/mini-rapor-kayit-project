@@ -1,7 +1,5 @@
 package org.example.miniraporkayit.service;
 import org.example.miniraporkayit.constant.ExceptionCodeConstants;
-import org.example.miniraporkayit.constant.MessageConstants;
-
 import lombok.RequiredArgsConstructor;
 import org.example.miniraporkayit.exception.BusinessRuleException;
 import org.example.miniraporkayit.dto.request.LoginRequestDto;
@@ -26,10 +24,10 @@ public class KullaniciService {
         String kullaniciKodu = request.getKullaniciKodu().trim();
 
         KullaniciEntity kullanici = kullaniciRepository.findByKullaniciKodu(kullaniciKodu)
-                .orElseThrow(() -> BusinessRuleException.yetkisiz(ExceptionCodeConstants.GIRIS_BILGILERI_GECERSIZ, MessageConstants.GIRIS_BILGILERI_GECERSIZ));
+                .orElseThrow(() -> BusinessRuleException.yetkisiz(ExceptionCodeConstants.GIRIS_BILGILERI_GECERSIZ));
 
         if (!request.getSifre().equals(kullanici.getSifre())) {
-            throw BusinessRuleException.yetkisiz(ExceptionCodeConstants.GIRIS_BILGILERI_GECERSIZ, MessageConstants.GIRIS_BILGILERI_GECERSIZ);
+            throw BusinessRuleException.yetkisiz(ExceptionCodeConstants.GIRIS_BILGILERI_GECERSIZ);
         }
 
         return kullaniciMapper.toLoginResponse(kullanici);
@@ -39,12 +37,12 @@ public class KullaniciService {
     public LoginResponseDto kullaniciBul(UUID id) {
         return kullaniciRepository.findById(id)
                 .map(kullaniciMapper::toLoginResponse)
-                .orElseThrow(() -> BusinessRuleException.yetkisiz(ExceptionCodeConstants.OTURUM_KULLANICISI_BULUNAMADI, MessageConstants.OTURUM_KULLANICISI_BULUNAMADI));
+                .orElseThrow(() -> BusinessRuleException.yetkisiz(ExceptionCodeConstants.OTURUM_KULLANICISI_BULUNAMADI));
     }
 
     @Transactional(readOnly = true)
     public KullaniciEntity entityBul(UUID kullaniciId) {
         return kullaniciRepository.findById(kullaniciId)
-                .orElseThrow(() -> BusinessRuleException.yetkisiz(ExceptionCodeConstants.OTURUM_KULLANICISI_BULUNAMADI, MessageConstants.OTURUM_KULLANICISI_BULUNAMADI));
+                .orElseThrow(() -> BusinessRuleException.yetkisiz(ExceptionCodeConstants.OTURUM_KULLANICISI_BULUNAMADI));
     }
 }

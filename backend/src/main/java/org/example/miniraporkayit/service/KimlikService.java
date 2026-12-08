@@ -1,7 +1,5 @@
 package org.example.miniraporkayit.service;
 import org.example.miniraporkayit.constant.ExceptionCodeConstants;
-import org.example.miniraporkayit.constant.MessageConstants;
-
 import lombok.RequiredArgsConstructor;
 import org.example.miniraporkayit.dto.request.KimlikRequestDto;
 import org.example.miniraporkayit.dto.response.KimlikResponseDto;
@@ -35,19 +33,19 @@ public class KimlikService {
 
     private KimlikResponseDto kimlikBul(String vkn, String tckn) {
         KimlikEntity kayit = kimlikAra(vkn, tckn)
-                .orElseThrow(() -> BusinessRuleException.bulunamadi(ExceptionCodeConstants.KIMLIK_BULUNAMADI, MessageConstants.KIMLIK_BULUNAMADI));
+                .orElseThrow(() -> BusinessRuleException.bulunamadi(ExceptionCodeConstants.KIMLIK_BULUNAMADI));
         if (dolu(kayit.getTcKimlikNo()) && !dolu(kayit.getVergiKimlikNo())) {
 
-            throw new IllegalStateException(MessageConstants.KIMLIK_MASTER_VKN_EKSIK);
+            throw new IllegalStateException("Kimlik master verisi tutarsız: TCKN bulunan kaydın VKN alanı boş.");
         }
         if (!dolu(kayit.getUnvan())) {
-            throw new IllegalStateException(MessageConstants.KIMLIK_MASTER_UNVAN_EKSIK);
+            throw new IllegalStateException("Kimlik master verisinde zorunlu ünvan alanı boş.");
         }
         KimlikResponseDto response = kimlikMapper.toResponseDto(kayit);
         if (response == null || !dolu(response.getUnvan())
                 || (dolu(kayit.getVergiKimlikNo()) && !dolu(response.getVergiKimlikNo()))
                 || (dolu(kayit.getTcKimlikNo()) && !dolu(response.getTcKimlikNo()))) {
-            throw new IllegalStateException(MessageConstants.KIMLIK_RESPONSE_DONUSUM_HATASI);
+            throw new IllegalStateException("Kimlik yanıtına dönüştürülürken zorunlu ünvan değeri kayboldu.");
         }
         return response;
     }
@@ -56,7 +54,7 @@ public class KimlikService {
         String temizVkn = temizle(vkn);
         String temizTckn = temizle(tckn);
         if (!dolu(temizVkn) && !dolu(temizTckn)) {
-            throw BusinessRuleException.alan(ExceptionCodeConstants.KIMLIK_NUMARASI_ZORUNLU, "vergiKimlikNo", MessageConstants.VKN_TCKN_ZORUNLU);
+            throw BusinessRuleException.alan(ExceptionCodeConstants.KIMLIK_NUMARASI_ZORUNLU, "vergiKimlikNo");
         }
         Optional<KimlikEntity> vknKaydi = dolu(temizVkn)
                 ? kimlikRepository.findByVergiKimlikNo(temizVkn) : Optional.empty();
@@ -65,15 +63,15 @@ public class KimlikService {
 
         if (vknKaydi.isPresent() && tcknKaydi.isPresent()
                 && !vknKaydi.get().getId().equals(tcknKaydi.get().getId())) {
-            throw BusinessRuleException.alan(ExceptionCodeConstants.KIMLIK_NUMARALARI_ESLESMIYOR, "tcKimlikNo", MessageConstants.KIMLIK_NUMARALARI_ESLESMIYOR);
+            throw BusinessRuleException.alan(ExceptionCodeConstants.KIMLIK_NUMARALARI_ESLESMIYOR, "tcKimlikNo");
         }
         Optional<KimlikEntity> kayit = vknKaydi.or(() -> tcknKaydi);
         kayit.ifPresent(k -> {
             if (dolu(temizVkn) && !temizVkn.equals(temizle(k.getVergiKimlikNo()))) {
-                throw BusinessRuleException.alan(ExceptionCodeConstants.VKN_KIMLIKLE_ESLESMIYOR, "vergiKimlikNo", MessageConstants.VKN_KIMLIKLE_ESLESMIYOR);
+                throw BusinessRuleException.alan(ExceptionCodeConstants.VKN_KIMLIKLE_ESLESMIYOR, "vergiKimlikNo");
             }
             if (dolu(temizTckn) && !temizTckn.equals(temizle(k.getTcKimlikNo()))) {
-                throw BusinessRuleException.alan(ExceptionCodeConstants.TCKN_KIMLIKLE_ESLESMIYOR, "tcKimlikNo", MessageConstants.TCKN_KIMLIKLE_ESLESMIYOR);
+                throw BusinessRuleException.alan(ExceptionCodeConstants.TCKN_KIMLIKLE_ESLESMIYOR, "tcKimlikNo");
             }
         });
         return kayit;

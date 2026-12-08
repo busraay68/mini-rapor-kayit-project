@@ -1,8 +1,8 @@
 package org.example.miniraporkayit.exception;
 
 import org.example.miniraporkayit.constant.ApiConstants;
+import org.example.miniraporkayit.constant.MessageKeyConstants;
 import org.example.miniraporkayit.constant.ExceptionCodeConstants;
-import org.example.miniraporkayit.constant.MessageConstants;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import lombok.RequiredArgsConstructor;
@@ -74,9 +74,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         for (FieldError hata : ex.getBindingResult().getFieldErrors()) {
             alanlar.putIfAbsent(hata.getField(),
                     hata.isBindingFailure() || hata.getDefaultMessage() == null
-                            ? mesajCoz(MessageConstants.GECERSIZ_ALAN) : hata.getDefaultMessage());
+                            ? mesajCoz(MessageKeyConstants.MESSAGE_GECERSIZ_ALAN) : hata.getDefaultMessage());
         }
-        ProblemDetail problem = problem(HttpStatus.BAD_REQUEST, MessageConstants.FORM_ALANLARI_KONTROL, request);
+        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
         problem.setProperty(ApiConstants.PROBLEM_KOD, ExceptionCodeConstants.ALAN_DOGRULAMA);
         if (!alanlar.isEmpty()) problem.setProperty(ApiConstants.PROBLEM_ALAN_HATALARI, alanlar);
         return handleExceptionInternal(ex, problem, headers, status, request);
@@ -88,8 +88,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             HttpStatusCode status, WebRequest request) {
 
         if (ex.isForReturnValue()) {
-            ProblemDetail hata = sunucuHatasi(HttpStatus.INTERNAL_SERVER_ERROR,
-                    MessageConstants.SUNUCU_HATASI, ExceptionCodeConstants.SUNUCU_CIKTI_DOGRULAMA_HATASI, ex, request);
+            ProblemDetail hata = ProblemDetail.forStatus(HttpStatus.INTERNAL_SERVER_ERROR);
+            hata.setProperty(ApiConstants.PROBLEM_KOD, ExceptionCodeConstants.SUNUCU_CIKTI_DOGRULAMA_HATASI);
             return handleExceptionInternal(ex, hata, headers, HttpStatus.INTERNAL_SERVER_ERROR, request);
         }
         Map<String, String> alanlar = new LinkedHashMap<>();
@@ -100,10 +100,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 alanlar.putIfAbsent(alan,
                         (hata instanceof FieldError alanHatasi && alanHatasi.isBindingFailure())
                                 || hata.getDefaultMessage() == null
-                                ? mesajCoz(MessageConstants.GECERSIZ_DEGER) : hata.getDefaultMessage());
+                                ? mesajCoz(MessageKeyConstants.MESSAGE_GECERSIZ_DEGER) : hata.getDefaultMessage());
             }
         }
-        ProblemDetail problem = problem(HttpStatus.BAD_REQUEST, MessageConstants.ISTEK_PARAMETRELERI_KONTROL, request);
+        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
         problem.setProperty(ApiConstants.PROBLEM_KOD, ExceptionCodeConstants.PARAMETRE_DOGRULAMA);
         if (!alanlar.isEmpty()) problem.setProperty(ApiConstants.PROBLEM_ALAN_HATALARI, alanlar);
         return handleExceptionInternal(ex, problem, headers, status, request);
@@ -113,8 +113,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     protected ResponseEntity<Object> handleHttpMessageNotReadable(
             HttpMessageNotReadableException ex, HttpHeaders headers,
             HttpStatusCode status, WebRequest request) {
-        ProblemDetail problem = problem(HttpStatus.BAD_REQUEST,
-                MessageConstants.GECERSIZ_JSON, request);
+        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
         problem.setProperty(ApiConstants.PROBLEM_KOD, ExceptionCodeConstants.GECERSIZ_JSON);
         return handleExceptionInternal(ex, problem, headers, status, request);
     }
@@ -123,8 +122,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     protected ResponseEntity<Object> handleTypeMismatch(
             TypeMismatchException ex, HttpHeaders headers,
             HttpStatusCode status, WebRequest request) {
-        ProblemDetail problem = problem(HttpStatus.BAD_REQUEST,
-                MessageConstants.GECERSIZ_PARAMETRE, request);
+        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
         problem.setProperty(ApiConstants.PROBLEM_KOD, ExceptionCodeConstants.GECERSIZ_PARAMETRE);
         return handleExceptionInternal(ex, problem, headers, status, request);
     }
@@ -133,16 +131,16 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ResponseEntity<ProblemDetail> veriButunlugu(DataIntegrityViolationException ex, WebRequest request) {
         String sqlState = sqlStateBul(ex);
         if (POSTGRES_UNIQUE_VIOLATION_SQLSTATE.equals(sqlState)) {
-            istemciHatasiLogla(HttpStatus.CONFLICT, ExceptionCodeConstants.BENZERSIZ_KAYIT_CAKISMASI,
-                    MessageConstants.BENZERSIZ_KAYIT_CAKISMASI, request);
-            ProblemDetail problem = problem(HttpStatus.CONFLICT,
-                    MessageConstants.BENZERSIZ_KAYIT_CAKISMASI, request);
-            problem.setProperty(ApiConstants.PROBLEM_KOD, ExceptionCodeConstants.BENZERSIZ_KAYIT_CAKISMASI);
+            String kod = ExceptionCodeConstants.BENZERSIZ_KAYIT_CAKISMASI;
+            String mesajAnahtari = MessageKeyConstants.apiError(kod);
+            istemciHatasiLogla(HttpStatus.CONFLICT, kod, mesajAnahtari, request);
+            ProblemDetail problem = problem(HttpStatus.CONFLICT, mesajAnahtari, request);
+            problem.setProperty(ApiConstants.PROBLEM_KOD, kod);
             return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
         }
 
         ProblemDetail problem = sunucuHatasi(HttpStatus.INTERNAL_SERVER_ERROR,
-                MessageConstants.VERITABANI_BUTUNLUK_HATASI, ExceptionCodeConstants.VERITABANI_BUTUNLUK_HATASI, ex, request);
+                ExceptionCodeConstants.VERITABANI_BUTUNLUK_HATASI, ex, request);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(problem);
     }
 
@@ -150,7 +148,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ResponseEntity<ProblemDetail> veritabaniErisimi(DataAccessResourceFailureException ex,
                                                            WebRequest request) {
         ProblemDetail problem = sunucuHatasi(HttpStatus.SERVICE_UNAVAILABLE,
-                MessageConstants.VERITABANI_ERISILEMIYOR, ExceptionCodeConstants.VERITABANI_ERISILEMIYOR, ex, request);
+                ExceptionCodeConstants.VERITABANI_ERISILEMIYOR, ex, request);
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(problem);
     }
 
@@ -168,7 +166,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ProblemDetail> beklenmeyen(Exception ex, WebRequest request) {
         ProblemDetail problem = sunucuHatasi(HttpStatus.INTERNAL_SERVER_ERROR,
-                MessageConstants.SUNUCU_HATASI, ExceptionCodeConstants.SUNUCU_HATASI, ex, request);
+                ExceptionCodeConstants.SUNUCU_HATASI, ex, request);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(problem);
     }
 
@@ -178,7 +176,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             HttpStatusCode status, WebRequest request) {
         if (status.is5xxServerError()) {
             ProblemDetail detay = body instanceof ProblemDetail pd
-                    ? pd : problem(status, MessageConstants.SUNUCU_HATASI, request);
+                    ? pd : ProblemDetail.forStatus(status);
             if (detay.getProperties() == null || !detay.getProperties().containsKey(ApiConstants.PROBLEM_HATA_ID)) {
                 String hataId = UUID.randomUUID().toString();
                 detay.setProperty(ApiConstants.PROBLEM_HATA_ID, hataId);
@@ -194,7 +192,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             Object body, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         ProblemDetail problem = body instanceof ProblemDetail detay
                 ? detay
-                : problem(status, MessageConstants.ISTEK_ISLENEMEDI, request);
+                : ProblemDetail.forStatus(status);
         if (problem.getInstance() == null) {
             problem.setInstance(URI.create(request.getDescription(false).replaceFirst("^uri=", "")));
         }
@@ -203,8 +201,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             problem.setProperty(ApiConstants.PROBLEM_KOD, kod);
         }
         problem.setTitle(baslikCoz(status));
-        problem.setDetail(mesajCoz(status.is5xxServerError()
-                ? MessageConstants.SUNUCU_HATASI : MessageConstants.API_HATA_ON_EKI + kod));
+        String mesajAnahtari = MessageKeyConstants.apiError(
+                status.is5xxServerError() ? ExceptionCodeConstants.SUNUCU_HATASI : kod);
+        problem.setDetail(mesajCoz(mesajAnahtari));
         if (status.is5xxServerError()) {
             if (problem.getProperties() == null || !problem.getProperties().containsKey(ApiConstants.PROBLEM_HATA_ID)) {
                 String hataId = UUID.randomUUID().toString();
@@ -212,16 +211,16 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 sunucuHatasiLogla(status, kod, hataId, null, request);
             }
         } else if (status.is4xxClientError()) {
-            istemciHatasiLogla(status, kod, guvenliMvcMesaji(kod), request);
+            istemciHatasiLogla(status, kod, mesajAnahtari, request);
         }
         return super.createResponseEntity(problem, headers, status, request);
     }
 
-    private ProblemDetail sunucuHatasi(HttpStatusCode status, String mesaj, String kod,
+    private ProblemDetail sunucuHatasi(HttpStatusCode status, String kod,
                                        Exception ex, WebRequest request) {
         String hataId = UUID.randomUUID().toString();
         sunucuHatasiLogla(status, kod, hataId, ex, request);
-        ProblemDetail sonuc = problem(status, mesaj, request);
+        ProblemDetail sonuc = problem(status, MessageKeyConstants.apiError(kod), request);
         sonuc.setProperty(ApiConstants.PROBLEM_KOD, kod);
         sonuc.setProperty(ApiConstants.PROBLEM_HATA_ID, hataId);
         return sonuc;
@@ -244,12 +243,18 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         };
     }
 
-    private String guvenliMvcMesaji(String kod) {
-        return MessageConstants.API_HATA_ON_EKI + kod;
+    private String mesajCoz(String anahtar) {
+        return mesajCoz(anahtar, LocaleContextHolder.getLocale());
     }
 
-    private String mesajCoz(String anahtar) {
-        return messageSource.getMessage(anahtar, null, LocaleContextHolder.getLocale());
+    private String mesajCoz(String anahtar, Locale locale) {
+        String mesaj = messageSource.getMessage(anahtar, null, null, locale);
+        if (mesaj != null) {
+            return mesaj;
+        }
+        log.warn(LogConstants.MESAJ_ANAHTARI_BULUNAMADI, anahtar, locale.toLanguageTag());
+        return messageSource.getMessage(MessageKeyConstants.TITLE_ISLEM_BASARISIZ, null,
+                HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase(), locale);
     }
 
     private void istemciHatasiLogla(HttpStatusCode status, String kod, String mesaj, WebRequest request) {
@@ -257,7 +262,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 ? webRequest.getRequest() : null;
         log.warn(LogConstants.ISTEK_HATASI, LogContext.metot(servletRequest),
                 LogContext.endpoint(servletRequest), status.value(), kod,
-                messageSource.getMessage(mesaj, null, Locale.forLanguageTag("tr")));
+                mesajCoz(mesaj, Locale.forLanguageTag("tr")));
     }
 
     private void sunucuHatasiLogla(HttpStatusCode status, String kod, String hataId,
@@ -284,14 +289,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     private String baslikCoz(HttpStatusCode status) {
         return mesajCoz(switch (status.value()) {
-            case 400 -> MessageConstants.BASLIK_GECERSIZ_ISTEK;
-            case 401 -> MessageConstants.BASLIK_OTURUM_GEREKLI;
-            case 403 -> MessageConstants.BASLIK_ERISIM_ENGELLENDI;
-            case 404 -> MessageConstants.BASLIK_BULUNAMADI;
-            case 405 -> MessageConstants.BASLIK_HTTP_METOT_DESTEKLENMIYOR;
-            case 409 -> MessageConstants.BASLIK_ISLEM_CAKISMASI;
-            case 415 -> MessageConstants.BASLIK_MEDYA_TURU_DESTEKLENMIYOR;
-            default -> status.is5xxServerError() ? MessageConstants.BASLIK_SUNUCU_HATASI : MessageConstants.BASLIK_ISLEM_BASARISIZ;
+            case 400 -> MessageKeyConstants.TITLE_GECERSIZ_ISTEK;
+            case 401 -> MessageKeyConstants.TITLE_OTURUM_GEREKLI;
+            case 403 -> MessageKeyConstants.TITLE_ERISIM_ENGELLENDI;
+            case 404 -> MessageKeyConstants.TITLE_BULUNAMADI;
+            case 405 -> MessageKeyConstants.TITLE_HTTP_METOT_DESTEKLENMIYOR;
+            case 409 -> MessageKeyConstants.TITLE_ISLEM_CAKISMASI;
+            case 415 -> MessageKeyConstants.TITLE_MEDYA_TURU_DESTEKLENMIYOR;
+            default -> status.is5xxServerError() ? MessageKeyConstants.TITLE_SUNUCU_HATASI : MessageKeyConstants.TITLE_ISLEM_BASARISIZ;
         });
     }
 }

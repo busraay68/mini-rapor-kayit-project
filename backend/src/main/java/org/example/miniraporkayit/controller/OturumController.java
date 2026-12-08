@@ -1,7 +1,6 @@
 package org.example.miniraporkayit.controller;
 import org.example.miniraporkayit.constant.ExceptionCodeConstants;
-import org.example.miniraporkayit.constant.MessageConstants;
-
+import org.example.miniraporkayit.constant.MessageKeyConstants;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -37,7 +36,7 @@ public class OturumController {
     @GetMapping(ApiConstants.AKTIF_KULLANICI)
     public LoginResponseDto aktifKullanici(@SessionAttribute(name = ApiConstants.OTURUM_KULLANICI_ID, required = false) UUID kullaniciId) {
         if (kullaniciId == null) {
-            throw BusinessRuleException.yetkisiz(ExceptionCodeConstants.OTURUM_GEREKLI, MessageConstants.GIRIS_YAPILMAMIS);
+            throw BusinessRuleException.yetkisiz(ExceptionCodeConstants.OTURUM_GEREKLI, MessageKeyConstants.MESSAGE_GIRIS_YAPILMAMIS);
         }
         return kullaniciService.kullaniciBul(kullaniciId);
     }

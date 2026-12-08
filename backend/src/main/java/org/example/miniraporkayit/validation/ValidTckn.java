@@ -1,7 +1,7 @@
 package org.example.miniraporkayit.validation;
 
-import org.example.miniraporkayit.constant.MessageConstants;
 import jakarta.validation.Constraint;
+import org.example.miniraporkayit.constant.MessageKeyConstants;
 import jakarta.validation.Payload;
 
 import java.lang.annotation.*;
@@ -12,7 +12,7 @@ import java.lang.annotation.*;
 @Documented
 public @interface ValidTckn {
 
-    String message() default MessageConstants.VALIDATION_TCKN_GECERSIZ;
+    String message() default MessageKeyConstants.VALIDATION_TCKN;
 
     Class<?>[] groups() default {};
 

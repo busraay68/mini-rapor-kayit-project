@@ -1,7 +1,7 @@
 package org.example.miniraporkayit.dto.request;
 
-import org.example.miniraporkayit.constant.MessageConstants;
 import io.swagger.v3.oas.annotations.media.Schema;
+import org.example.miniraporkayit.constant.MessageKeyConstants;
 import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -22,7 +22,7 @@ import java.util.UUID;
 public class RaporSorguRequestDto {
     private String raporKayitNo;
 
-    @Pattern(regexp = "\\d{10}", message = MessageConstants.VALIDATION_VKN_UZUNLUK)
+    @Pattern(regexp = "\\d{10}", message = MessageKeyConstants.VALIDATION_VKN_LENGTH)
     private String vergiKimlikNo;
 
     @ValidTckn
