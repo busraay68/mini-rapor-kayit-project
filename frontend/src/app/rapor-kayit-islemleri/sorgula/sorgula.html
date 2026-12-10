@@ -173,6 +173,7 @@
         <tr>
           @for (sutun of sutunlar; track sutun) {
             <th
+              scope="col"
               class="white-space-nowrap"
               [hidden]="!gorunenSutunlar.has(sutun)"
               [style.min-width]="sutunGenislikleri[sutun]"

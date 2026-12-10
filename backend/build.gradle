@@ -61,11 +61,3 @@ jacocoTestReport {
         html.required = true
     }
 }
-
-sonar {
-    properties {
-        property "sonar.projectKey", "mini-rapor-kayit"
-        property "sonar.projectName", "Mini Rapor Kayit"
-        property "sonar.host.url", "http://localhost:9000"
-    }
-}

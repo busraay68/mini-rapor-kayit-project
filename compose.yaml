@@ -37,5 +37,62 @@ services:
     depends_on:
       - backend
 
+  sonarqube:
+    image: sonarqube:mini-rapor-local
+    pull_policy: never
+    ports:
+      - "127.0.0.1:9000:9000"
+    environment:
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+    volumes:
+      - sonarqube-data:/opt/sonarqube/data
+      - sonarqube-extensions:/opt/sonarqube/extensions
+      - sonarqube-logs:/opt/sonarqube/logs
+
+  sonar-backend:
+    image: eclipse-temurin:21-jdk
+    profiles:
+      - analysis
+    working_dir: /workspace/backend
+    volumes:
+      - .:/workspace
+      - gradle-cache:/root/.gradle
+    environment:
+      SONAR_HOST_URL: http://sonarqube:9000
+      SONAR_TOKEN: ${SONAR_BACKEND_TOKEN}
+    depends_on:
+      - sonarqube
+    command: ./gradlew compileJava sonar
+
+  sonar-frontend:
+    image: node:22-bookworm-slim
+    profiles:
+      - analysis
+    working_dir: /workspace/frontend
+    volumes:
+      - .:/workspace
+      - sonar-node-modules:/workspace/frontend/node_modules
+    environment:
+      SONAR_HOST_URL: http://sonarqube:9000
+      SONAR_TOKEN: ${SONAR_FRONTEND_TOKEN}
+    depends_on:
+      - sonarqube
+    command: sh -c "npm ci && npm run sonar"
+
 volumes:
   postgres-data:
+
+  sonarqube-data:
+    external: true
+    name: ${SONAR_DATA_VOLUME}
+
+  sonarqube-extensions:
+    external: true
+    name: ${SONAR_EXTENSIONS_VOLUME}
+
+  sonarqube-logs:
+    external: true
+    name: ${SONAR_LOGS_VOLUME}
+
+  gradle-cache:
+  sonar-node-modules:
