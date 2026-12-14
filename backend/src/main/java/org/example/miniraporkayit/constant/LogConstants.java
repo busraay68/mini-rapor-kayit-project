@@ -9,6 +9,7 @@ public class LogConstants {
     public final String REQUEST_ID_HEADER = "X-Request-ID";
     public final String KULLANICI_ID = "kullaniciId";
     public final String KULLANICI_KODU = "kullaniciKodu";
+    public final String IP_ADRESI = "ipAdresi";
 
     public final String ISTEK = "REQUEST  | {} {}";
     public final String YANIT = "RESPONSE | {} {} | Durum: {} | Süre: {} ms";

@@ -17,6 +17,7 @@ public class LogContext {
     public void baslat(HttpServletRequest request, String requestId) {
         temizle();
         MDC.put(LogConstants.REQUEST_ID, requestId);
+        MDC.put(LogConstants.IP_ADRESI, request.getRemoteAddr());
         kullaniciBaglaminiGuncelle(request);
     }
 
@@ -40,6 +41,7 @@ public class LogContext {
         MDC.remove(LogConstants.REQUEST_ID);
         MDC.remove(LogConstants.KULLANICI_ID);
         MDC.remove(LogConstants.KULLANICI_KODU);
+        MDC.remove(LogConstants.IP_ADRESI);
     }
 
     public String endpoint(HttpServletRequest request) {
